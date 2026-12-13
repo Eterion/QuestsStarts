@@ -1,0 +1,723 @@
+{
+  "master": [
+    1536,
+    1024
+  ],
+  "native": [
+    1003,
+    668
+  ],
+  "layers": [
+    {
+      "name": "01 Quiet aged parchment",
+      "visible": true,
+      "opacity": 1.0
+    },
+    {
+      "name": "02 Rough raptor fossil margin study",
+      "visible": true,
+      "opacity": 0.76
+    },
+    {
+      "name": "03 Continuous pale valley ground",
+      "visible": true,
+      "opacity": 1.0
+    },
+    {
+      "name": "04 Slate marsh and island shore",
+      "visible": true,
+      "opacity": 1.0
+    },
+    {
+      "name": "05 Recessed cliffs and central rock mass",
+      "visible": true,
+      "opacity": 1.0
+    },
+    {
+      "name": "06 Small excavation camp and ruin marks",
+      "visible": true,
+      "opacity": 1.0
+    },
+    {
+      "name": "07 Worn two-line title ribbon",
+      "visible": true,
+      "opacity": 1.0
+    },
+    {
+      "name": "08 Game-font title lettering",
+      "visible": true,
+      "opacity": 1.0
+    },
+    {
+      "name": "Encounter pigment - Saltspine",
+      "visible": true,
+      "opacity": 1.0
+    },
+    {
+      "name": "Encounter pigment - Shadetooth",
+      "visible": true,
+      "opacity": 1.0
+    },
+    {
+      "name": "Encounter pigment - Highland Horror",
+      "visible": true,
+      "opacity": 1.0
+    },
+    {
+      "name": "Encounter pigment - Relic Guardian",
+      "visible": true,
+      "opacity": 1.0
+    },
+    {
+      "name": "Native encounter skull - Saltspine",
+      "visible": true,
+      "opacity": 1.0
+    },
+    {
+      "name": "Native encounter skull - Shadetooth",
+      "visible": true,
+      "opacity": 1.0
+    },
+    {
+      "name": "Native encounter skull - Highland Horror",
+      "visible": true,
+      "opacity": 1.0
+    },
+    {
+      "name": "Native encounter skull - Relic Guardian",
+      "visible": true,
+      "opacity": 1.0
+    },
+    {
+      "name": "Native entrance and exit portal",
+      "visible": true,
+      "opacity": 1.0
+    },
+    {
+      "name": "Area names - restrained glyph edging",
+      "visible": true,
+      "opacity": 1.0
+    },
+    {
+      "name": "Area names - dark game-font lettering",
+      "visible": true,
+      "opacity": 1.0
+    },
+    {
+      "name": "REFERENCE - playable ground and shallow marsh mask",
+      "visible": false,
+      "opacity": 1.0
+    },
+    {
+      "name": "REFERENCE - registered client minimap",
+      "visible": false,
+      "opacity": 1.0
+    },
+    {
+      "name": "REFERENCE - measured topology guide",
+      "visible": false,
+      "opacity": 1.0
+    }
+  ],
+  "registration": {
+    "formula": "px=(32-z/(1600/3)-33)*512-360; py=(32+x/(1600/3)-36)*512-490",
+    "source": "Hyjal 3D marker positions, projected onto client minimap grid map33_36 to map39_41; map-scale review only, not live-verified spawns.",
+    "markers": [
+      {
+        "name": "Instance entrance",
+        "modelPosition": [
+          3705.0821235207222,
+          166.31578578357224,
+          -2376.100144887383
+        ],
+        "clientCrop": [
+          1409.0561390918883,
+          1018.8788385798944
+        ],
+        "master": [
+          1174.4145599556714,
+          382.7106643668785
+        ]
+      },
+      {
+        "name": "Saltspine",
+        "modelPosition": [
+          3784.749089423364,
+          145.115234375,
+          -2107.9955446999397
+        ],
+        "clientCrop": [
+          1151.675722911943,
+          1095.3591258464294
+        ],
+        "master": [
+          878.4270813487344,
+          470.66299472339375
+        ]
+      },
+      {
+        "name": "Shadetooth",
+        "modelPosition": [
+          3868.3109506659166,
+          138.88574666817476,
+          -1870.6650934716263
+        ],
+        "clientCrop": [
+          923.8384897327596,
+          1175.5785126392802
+        ],
+        "master": [
+          616.4142631926735,
+          562.9152895351722
+        ]
+      },
+      {
+        "name": "Highland Horror",
+        "modelPosition": [
+          3816.088395897941,
+          134.56963676723535,
+          -1639.1429703664362
+        ],
+        "clientCrop": [
+          701.5772515517783,
+          1125.4448600620235
+        ],
+        "master": [
+          360.81383928454505,
+          505.261589071327
+        ]
+      },
+      {
+        "name": "Relic Guardian",
+        "modelPosition": [
+          4009.7401022022264,
+          167.80338053521518,
+          -1874.704475976747
+        ],
+        "clientCrop": [
+          927.7162969376768,
+          1311.3504981141377
+        ],
+        "master": [
+          620.8737414783283,
+          719.0530728312583
+        ]
+      }
+    ],
+    "cropToMaster": {
+      "roi": [
+        440,
+        860,
+        1680,
+        1530
+      ],
+      "scale": 1.15,
+      "offset": [
+        60,
+        200
+      ]
+    },
+    "terrainTrace": {
+      "playable": [
+        [
+          1030,
+          112
+        ],
+        [
+          1010,
+          160
+        ],
+        [
+          970,
+          174
+        ],
+        [
+          944,
+          155
+        ],
+        [
+          928,
+          136
+        ],
+        [
+          902,
+          144
+        ],
+        [
+          889,
+          173
+        ],
+        [
+          879,
+          216
+        ],
+        [
+          843,
+          238
+        ],
+        [
+          825,
+          260
+        ],
+        [
+          827,
+          300
+        ],
+        [
+          813,
+          324
+        ],
+        [
+          778,
+          343
+        ],
+        [
+          739,
+          356
+        ],
+        [
+          694,
+          362
+        ],
+        [
+          647,
+          384
+        ],
+        [
+          598,
+          389
+        ],
+        [
+          570,
+          368
+        ],
+        [
+          551,
+          342
+        ],
+        [
+          526,
+          340
+        ],
+        [
+          510,
+          370
+        ],
+        [
+          524,
+          395
+        ],
+        [
+          557,
+          403
+        ],
+        [
+          575,
+          429
+        ],
+        [
+          559,
+          478
+        ],
+        [
+          531,
+          499
+        ],
+        [
+          494,
+          520
+        ],
+        [
+          449,
+          520
+        ],
+        [
+          407,
+          503
+        ],
+        [
+          363,
+          491
+        ],
+        [
+          318,
+          476
+        ],
+        [
+          293,
+          454
+        ],
+        [
+          270,
+          423
+        ],
+        [
+          253,
+          398
+        ],
+        [
+          215,
+          387
+        ],
+        [
+          188,
+          398
+        ],
+        [
+          163,
+          419
+        ],
+        [
+          132,
+          438
+        ],
+        [
+          105,
+          431
+        ],
+        [
+          85,
+          401
+        ],
+        [
+          100,
+          369
+        ],
+        [
+          121,
+          344
+        ],
+        [
+          139,
+          319
+        ],
+        [
+          162,
+          296
+        ],
+        [
+          188,
+          279
+        ],
+        [
+          215,
+          271
+        ],
+        [
+          230,
+          250
+        ],
+        [
+          253,
+          244
+        ],
+        [
+          279,
+          252
+        ],
+        [
+          302,
+          270
+        ],
+        [
+          330,
+          276
+        ],
+        [
+          359,
+          278
+        ],
+        [
+          385,
+          271
+        ],
+        [
+          408,
+          257
+        ],
+        [
+          431,
+          252
+        ],
+        [
+          454,
+          257
+        ],
+        [
+          477,
+          269
+        ],
+        [
+          494,
+          288
+        ],
+        [
+          527,
+          291
+        ],
+        [
+          553,
+          280
+        ],
+        [
+          579,
+          265
+        ],
+        [
+          598,
+          241
+        ],
+        [
+          619,
+          216
+        ],
+        [
+          645,
+          196
+        ],
+        [
+          675,
+          181
+        ],
+        [
+          711,
+          166
+        ],
+        [
+          749,
+          164
+        ],
+        [
+          784,
+          179
+        ],
+        [
+          811,
+          182
+        ],
+        [
+          833,
+          167
+        ],
+        [
+          851,
+          143
+        ],
+        [
+          872,
+          117
+        ],
+        [
+          897,
+          98
+        ],
+        [
+          928,
+          99
+        ],
+        [
+          955,
+          111
+        ],
+        [
+          979,
+          108
+        ],
+        [
+          1008,
+          93
+        ]
+      ],
+      "water": [
+        [
+          609,
+          235
+        ],
+        [
+          641,
+          210
+        ],
+        [
+          673,
+          191
+        ],
+        [
+          711,
+          178
+        ],
+        [
+          753,
+          176
+        ],
+        [
+          789,
+          188
+        ],
+        [
+          810,
+          218
+        ],
+        [
+          819,
+          246
+        ],
+        [
+          820,
+          279
+        ],
+        [
+          800,
+          313
+        ],
+        [
+          761,
+          338
+        ],
+        [
+          723,
+          349
+        ],
+        [
+          681,
+          359
+        ],
+        [
+          637,
+          367
+        ],
+        [
+          613,
+          354
+        ],
+        [
+          602,
+          330
+        ],
+        [
+          598,
+          294
+        ]
+      ],
+      "island": [
+        [
+          697,
+          211
+        ],
+        [
+          716,
+          215
+        ],
+        [
+          730,
+          234
+        ],
+        [
+          714,
+          256
+        ],
+        [
+          700,
+          273
+        ],
+        [
+          680,
+          271
+        ],
+        [
+          677,
+          252
+        ],
+        [
+          688,
+          239
+        ]
+      ],
+      "note": "Simplified map-scale terrain trace; terrain outside the compact valley is contextual, not additional dungeon rooms.",
+      "centralRockIsland": [
+        [
+          285,
+          338
+        ],
+        [
+          312,
+          323
+        ],
+        [
+          338,
+          323
+        ],
+        [
+          359,
+          327
+        ],
+        [
+          379,
+          340
+        ],
+        [
+          407,
+          348
+        ],
+        [
+          430,
+          354
+        ],
+        [
+          449,
+          376
+        ],
+        [
+          445,
+          401
+        ],
+        [
+          423,
+          416
+        ],
+        [
+          398,
+          416
+        ],
+        [
+          375,
+          405
+        ],
+        [
+          351,
+          399
+        ],
+        [
+          334,
+          380
+        ],
+        [
+          313,
+          373
+        ],
+        [
+          294,
+          357
+        ]
+      ]
+    }
+  },
+  "washMetrics": [
+    {
+      "name": "Saltspine",
+      "medianTintLuminanceRatio": 0.97
+    },
+    {
+      "name": "Shadetooth",
+      "medianTintLuminanceRatio": 0.97
+    },
+    {
+      "name": "Highland Horror",
+      "medianTintLuminanceRatio": 0.97
+    },
+    {
+      "name": "Relic Guardian",
+      "medianTintLuminanceRatio": 0.97
+    }
+  ],
+  "placementLimit": "Projected external reference locations, not live spawn measurements. Terrain is a simplified map-scale client trace."
+}

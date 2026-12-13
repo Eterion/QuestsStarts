@@ -194,7 +194,7 @@ function ns.ShowDungeonMap(id)
     local inside = playerDungeon == id
     local parent = definition.parent
     local dungeon = ns.Data.dungeons[id]
-    for _, entrance in ipairs(dungeon and dungeon.entrances or {}) do
+    for _, entrance in ipairs(ns.GetDungeonEntranceLocations(id,ns.Data,map:GetMapID())) do
         if entrance.mapID == map:GetMapID() then parent = entrance.mapID break end
     end
     if map:GetMapID() ~= parent then map:SetMapID(parent) end

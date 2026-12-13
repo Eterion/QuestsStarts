@@ -25,6 +25,11 @@ Keep Blizzard's quest tracking and add the missing discovery tools: where to pic
 
 ## Data approach
 
+The map uses one shared quest-log panel: **Quest Log**, **Zone Quests**,
+**Dungeon Quests**, then **Spoken Lore**. The tabs replace that panel's contents
+inside the map frame in both windowed and maximized layouts. Reopening the map
+always selects Quest Log. Spoken Lore requires the enabled Spoken Places module.
+
 Open the World Map inside a supported dungeon to see its layout.
 Dungeon cards and entrance pins preview the map from outside. On multi-floor
 maps, the dungeon breadcrumb opens a floor menu. The map follows detectable
@@ -34,11 +39,15 @@ Winding Chasm. Blackrock Spire uses Blizzard's original seven-sheet set,
 including Upper Spire details and the Stadium floor that were missing from
 the later Lower Spire art. See [Classic map resources](docs/classic-map-resources.md)
 for provenance and remaining limitations.
-The Ruins of Lordaeron surface uses custom parchment artwork based on the client
-minimap, with seven shaded encounter areas, skull markers, and an entrance
-whirlpool. Encounter points
+The Ruins of Lordaeron surface uses a staged 28-layer foundation rebuild based on the client
+minimap, with separately editable ground, architecture, seven shaded encounter areas, skull markers, and an entrance
+whirlpool. The editable master and production notes are under art/Lordaeron-Rebuild-v5; placements are reference-based encounter areas rather than verified live spawn measurements. Encounter points
 use the [tile registration notes](https://gist.github.com/psykzz/1daf01c36528a3b2a0430ffb0d7f1d17)
 and [Hyjal's dungeon map](https://hyjal.cc/dungeons/ruins-of-lordaeron).
+Excavation Site: Wetlands uses a separate 22-layer illustrated valley map with
+four encounter markers, a shared entrance/exit portal, and a textured marsh.
+Its client-tile trace, reference-derived placements, editable master and production
+notes are under `art/ExcavationSite-v1`.
 The other Forever dungeons use cropped minimap textures referenced by native
 FileDataID. Separate interior floor art is still pending. Dungeons without quest
 data are searchable in the Dungeon Quests list by name and use the same map
@@ -52,30 +61,16 @@ outdoor map. See the addon's third-party notices for artwork credits.
 The World Map tracking menu has a **Repeatable Quests** checkbox for violet
 quest offers. It's enabled by default and applies when **Quest Givers** is on.
 
-Use [QuestieDB's Forever dataset](https://github.com/Questie/QuestieDB) as the proposed upstream source. Generate a compact dataset offline containing the fields needed for discovery; do not require Questie's UI or runtime.
+Install the standalone [QuestieDB Forever release](https://github.com/Questie/QuestieDB/releases/latest) alongside QuestsStarts. Questie's UI is not required. QuestsStarts declares QuestieDB as a hard dependency and checks API contract 4 before initialization.
 
-The prototype bundles generated pickup candidates on 47 world-zone/city maps, with 50 maps configured, and preparation data for 21 dungeon groups. Source data is pinned to the revision in `tools/upstream-revision.txt`; see the generated [map coverage report](docs/coverage.md) for counts and empty source maps. Reviewed local corrections are separate from the pinned source; see [data corrections](docs/data-corrections.md). Upstream licensing and provenance notices ship with the addon; see `addon/QuestsStarts/THIRD_PARTY_NOTICES.md`. The upstream statement describes historical licensing uncertainty and is preserved verbatim.
+QuestieDB is the source of truth for quests, restrictions, NPCs, objects, items, pickups, and dungeon support data. There is no bundled database snapshot, local quest correction table, or quarantine list. Updates take effect after updating QuestieDB and reloading. QuestsStarts builds session-only indexes in scheduled batches, then applies its own player-state filters and presentation. Data is never fetched from the internet in game.
 
-Forever-specific quest coverage, locations, restrictions, and dungeon associations require verification. Keep verified corrections separate from generated output, with provenance. Quest-line order alone is not proof of a prerequisite.
+When a dungeon has no recorded entrance, QuestsStarts also checks the client's
+dungeon-entrance and area-POI data. Client locations stay in memory and leave
+QuestieDB unchanged. Entrance pins remain limited to zone maps; the missing-location
+label remains only when neither source supplies usable coordinates.
 
-Native APIs can supply player quest state and may provide some quest offers. An initial user probe returned no available quest lines for the tested zone; this does not establish global coverage or API failure.
-
-Zone Quests provides Horde checklists for the 50 configured world zones and
-cities. It uses quests categorized to each zone, quests with a known local
-pickup, and known pickups inside dungeons entered from the zone. Quests can
-appear in multiple zones when the source associates them with each. Quest chains
-group local steps and show known outside steps in tooltips. Zoom out on the map
-to see continent or zone cards in the panel. Dungeon Quests has a **Current map**
-checkbox beside its search field. When checked, it lists instances with entrances
-in the selected zone or continent; uncheck it to search all tracked dungeons in
-the world. This preference is saved. Empty dungeon maps offer **Browse all dungeons**.
-Both quest panels use dark parchment over an opaque base, with the native
-spiderweb artwork reserved for empty states.
-The zone panel shows a source-data message
-when it has no quests for the selected map or character.
-The pinned source has checklist records on 48 maps before character filtering.
-Riverglades has one categorized quest, while Deadwind Pass and Mount Hyjal have
-no checklist records in this source.
+Zone Quests covers the 50 configured world-zone/city maps; Dungeon Quests follows the complete dungeon map catalogue. Provider-backed entries include their quest chains and recorded entrances; map-only entries remain browsable when the provider has no records. Counts depend on the installed provider and character. The dungeon browser's **Current map** checkbox switches between local and world lists. **Browse all dungeons** clears that checkbox. Entrance markers appear only on their zone maps. Panels use opaque dark parchment, with spiderweb artwork for empty states.
 
 Zone headers prefer the client's level range. Fallback ranges use the
 [Kalimdor](https://www.60.tools/map/kalimdor) and
@@ -97,12 +92,9 @@ Build and validate quest-start pins in one zone before expanding coverage or add
 
 ## Status
 
-The addon includes Zone Quests checklists, searchable world, zone, and dungeon lists, Horde pickup markers, and preparation for 21 dungeon groups:
+The addon includes Zone Quests checklists, searchable world, zone, and dungeon lists, pickup markers, and preparation for provider-backed dungeons:
 
-- 2,225 candidate pickup locations (1,464 NPC/object givers and 761 item sources) on 47 populated maps, including later leveling zones such as Desolace, Dustwallow, Stranglethorn, Tanaris, Feralas, the Hinterlands, Plaguelands, Winterspring, and Silithus. The dataset contains 3,682 quest records including transitive dependencies and dungeon preparation. Counts precede eligibility filtering; [coverage by map](docs/coverage.md) is generated during the build.
-- The 50 configured maps comprise the 46 Classic world-zone/city maps and four mapped Forever areas. Zephras Isle and Shen'dralas have recorded pickup locations. Riverglades, Mount Hyjal, and Deadwind Pass currently have no pickup coordinates in the Horde export; `/qs` identifies this separately from unsupported maps and quests hidden by filters. The export configuration does not prove complete live quest or area availability. [The gap audit](docs/coverage-gaps.md) records the evidence. Darkspear Islands is a battleground and is excluded from overworld coverage.
-- Source update `aa1d7e7` corrects the Return to Quinn and Arugal's Folly prerequisite chains and rogue-only Horn of Xelthos access. The Dormant Shade and Candles of Beckoning retain their active-parent requirement without the erroneous Prodigal Lich exclusion. Regression checks exercise these exported rules; actual pickup coordinates are unchanged by this source update.
-- Item-source pins use Blizzard's native treasure-chest icon. Quest givers retain the yellow exclamation mark; mixed clusters add a small chest badge beside it. Tooltips and pickup menus share headings such as **A Letter to Yvette (drops from Rattlecage Soldier)** or **Item (found in Container)**. Existing character, quest-state, holiday, and native map filters apply. Carrying the starter item hides its acquisition markers until it leaves your bags; BAG_UPDATE_DELAYED refreshes that state. The export adds 761 source records for 97 starter items/quests before faction and eligibility filtering.
+- Live QuestieDB projections for configured world maps and dungeon quest chains. Entity names, restrictions, source locations and dependencies come directly from the installed provider.
 - Native `QuestNormal` icons, map scaling, difficulty-colored grouped tooltips, and waypoint clicks. Entrance portals use the native minimap artwork without a halo; an additive highlight brightens the portal only while hovering a map entrance, without an outer ring. Dungeon-list portals are 24 pixels with a wider text gutter. Entrance frames remain alive during same-map quest refreshes so overlapping icons keep their stacking order.
 - Independent checkboxes in Blizzard's existing world-map filter menu: **Quest Starts** for NPC/object givers, **Item Quest Starts** for chests and library books, and **Include Unverified Pickups** for uncertain requirements. Uncertain pickups are opt-in, with dimmed pins and `(?)` labels.
 - Completion, active-log, level, race/class, prerequisite, exclusive, breadcrumb, and supported quest-state gates. Profession requirements now use the trained skill and base rank; reputation gates use absolute standing, including negative values. Minimum reputation is inclusive and maximum reputation is exclusive. Known failures stay hidden even with Include Unverified Pickups enabled. Missing faction data and incomplete/collapsed skill lists remain unverified rather than being guessed.
@@ -120,37 +112,36 @@ The addon includes Zone Quests checklists, searchable world, zone, and dungeon l
 - Plain left clicks over an entrance also have a deferred input fallback for a covering map layer. Native dungeon/area-POI markers resolve by exact supported dungeon identity, including when their client coordinates differ from the exported marker. The fallback requires map focus, excludes drags/modifiers/other windows, and suppresses duplicate activation after a working Button click. This response to the reported zero-activation result needs live verification.
 - The map filter contains toggles only; dungeon navigation uses the side tab. Addon-owned UI strings use colons, commas, parentheses, and simple hyphens rather than dot or en/em-dash separators.
 - Instance quests are organized into **In Your Quest Log**, **Pick Up Before Entering**, **Pick Up Inside the Instance**, **Prerequisite Chains**, **Not Yet Available**, and **Completed**. Dungeon cards show loading-screen artwork with level ranges and completed/total progress overlaid. Chains show their ordered steps and completed history in single-line rows. Hover a step for its pickup and detailed status. Available pickups navigate directly and accepted quests open native quest details.
-- Added Uldaman (41–51), Zul'Farrak (44–54), Maraudon (46–55), Sunken Temple (50–60), Blackrock Depths (52–60), Blackrock Spire (55–60), Dire Maul (54–60), Scholomance (58–60), and Stratholme (58–60). These are Classic Era fallback recommendations, unconfirmed for Forever. Spire and Dire Maul combine their wings. Shared Blackrock entrance markers open a dungeon choice menu without setting a waypoint. See the generated [dungeon coverage and gaps](docs/dungeon-coverage.md).
+- Added Uldaman (41–51), Zul'Farrak (44–54), Maraudon (46–55), Sunken Temple (50–60), Blackrock Depths (52–60), Blackrock Spire (55–60), Dire Maul (54–60), Scholomance (58–60), and Stratholme (58–60). These are Classic Era fallback recommendations, unconfirmed for Forever. Spire and Dire Maul combine their wings. Shared Blackrock entrance markers open a dungeon choice menu without setting a waypoint.
 - Source-backed pickup additions identify Crest of Lordaeron's container, Titan Relic's boss, Open the Maw's outdoor giver and prerequisite, and the carried blade for The Forging of Quel'Serrar. Rexxie Copperclutch has an area description but no exact coordinates. Legacy Gordok variant 1318 remains explicitly unverified. The source's missing Gnomeregan dependency 2955 remains unknown. No passive location capture is included.
 - Known source quest records: RFC 6, Wailing Caverns 9, Shadowfang Keep 3, Blackfathom Deeps 12, Razorfen Kraul 6, Gnomeregan 27, Scarlet Monastery 8, and Razorfen Downs 7. Race/class filters remove incompatible quests, including those above the player's level. Source counts include faction variants, prerequisite steps, and repeatable variants, and do not establish complete live Forever coverage. Membership resolves alternate area IDs, including RFK's 1717 and Gnomeregan's 133.
 - Inside pickups include Maur Grimtotem in RFC, Willix in RFK, Vorrel in Scarlet Monastery, and item/object starters in other supported instances. Cross-instance pickups retain their actual location: **An Unholy Alliance** in RFD preparation identifies its Small Scroll source inside RFK.
-- The four Forever additions retain 13 Lordaeron, 4 Hall, 14 Excavation, and 10 Dalaran records before faction filtering. Hall's **An Ancient Grudge** and **Important Heirlooms** receive documented both-faction corrections supported by player reports; Ghostly Attendant is inside Hall, while Thom Filch retains the source Ironforge coordinates. Dalaran includes its outdoor-sorted quests with inside objectives. Missing pickup locations remain explicit rather than being guessed.
+- Forever dungeon membership and pickup locations come entirely from the provider. Unknown locations remain explicit rather than being guessed.
 - Preparation includes pickups independently of general map-pin coverage. An inside-dungeon pickup is labelled with its dungeon and never assigned invented coordinates. Class/race restrictions and missing data remain explicit. AND/OR prerequisite semantics remain distinct.
 
-The data build applies upstream Forever corrections for Horde and checks all nine class profiles. Shared map/location data must match; differing quest rows are stored as compact class deltas and applied for the current class. The build verifies that every delta reconstructs its complete source export byte for byte. No upstream runtime or binary is included in the addon.
+The addon reads the installed provider for the current character. No per-class snapshots or local data corrections are compiled or shipped.
 
 Offline behavioral, Lua syntax, XML parsing, and TOC checks pass. The user confirmed pickup rendering, overlap handling, and native filters working in game on 0.1.2. The new dungeon panel's layout, pickup navigation, expansion, and live quest-state updates are **pending in-game validation**. Holiday boundary behavior and settings persistence have not been independently established in game. See [the gameplay checklist](docs/testing.md).
 
 ### Build and test (PowerShell 7)
 
 ```powershell
-git clone https://github.com/Questie/QuestieDB.git work/QuestieDB
-git -C work/QuestieDB checkout aa1d7e7294596cf50a6fd0946dfae0d969cb9623
+./tools/setup-tests.ps1
 ./tools/build.ps1
 ./tools/test.ps1
 ./tools/deploy.ps1 -WhatIf
 ./tools/deploy.ps1
 ```
 
-The build uses the upstream checkout's checksum-pinned Lua 5.1 interpreter offline. The generated data and required notices are already included, so installing the addon does not require upstream tooling.
+The test target in tools/provider-test-target.json selects a released provider for conformance checks. It is not a bundled runtime snapshot or a limit on player updates. setup-tests.ps1 downloads its source and checksum-verified Forever artifact; test.ps1 checks all nine classes in Source and Baked modes, then runs UI and filtering tests. No entity export is generated for the addon.
 
-The deploy script writes only `QuestsStarts` beneath the specified AddOns directory, verifies copied hashes, and refuses an existing folder without its ownership marker. It does not remove other addons or edit SavedVariables. Change its destination with `-AddOnsPath` for an isolated test installation.
+The deploy script writes only `QuestsStarts` beneath the specified AddOns directory, verifies copied hashes, and refuses an existing folder without its ownership marker. Install QuestieDB separately before deployment. The script removes the retired snapshot and provider license files from its own installation. It does not remove other addons or edit SavedVariables. Change its destination with `-AddOnsPath` for an isolated test installation.
 
 ### GitHub releases
 
 Publish only when the repository owner explicitly requests a release. Commits and pushes are independent of this process.
 
-For a release, select **Actions → Release QuestsStarts → Run workflow** on `master` and enter the manifest version and user-visible release notes. The workflow checks the version, rebuilds the pinned quest data, checks the packaged files against the selected commit, and runs the offline tests. It publishes the ZIP and `release.json` on a stable release tagged `v<version>`. For updates, use a version higher than the previous release.
+For a release, select **Actions → Release QuestsStarts → Run workflow** on `master` and enter the manifest version and user-visible release notes. The workflow checks the version, tests the selected released QuestieDB provider, checks the packaged files against the selected commit, and runs the offline tests. It publishes the ZIP and `release.json` on a stable release tagged `v<version>`. For updates, use a version higher than the previous release.
 
 To verify the package locally, run `./tools/package.ps1` with PowerShell 7. It writes both files to `dist/v<version>/`. The addon's `X-GitHub` metadata gives AddonUpdater the repository URL, and `release.json` tells it which ZIP matches WoW Forever.
 
@@ -160,8 +151,8 @@ In game, use the dungeon side tab or a dungeon entrance marker. `/qs dungeon` re
 
 - Dedicated raid entrances and raid preparation checklists are not included. Ordinary eligible quest-start pins can include raid-related quests, and dungeon prerequisite chains can refer to raid steps.
 
-- Horde characters only; continent overview maps, instance interiors, battlegrounds, and world areas absent from the mapped export do not receive general pickup pins. Three configured maps have no source locations, as listed above. At higher player levels, enable native **Low level quests** to inspect an unvisited starting zone. Missing source coordinates and eligibility requirements remain gaps even on populated maps.
-- Dungeon preparation/entrance markers cover the twelve documented instances. Membership comes from source dungeon categories, aliases, and the reviewed local corrections, so unclassified or missing quests may be absent. Entrances are projected onto parent maps only when the client supplies a valid rectangle.
+- General pickup pins remain limited to configured zone/city maps. Continent/world maps, instance interiors and battlegrounds do not receive general pickup pins. Enable native Low level quests to inspect an unvisited starting zone.
+- Dungeon preparation follows the map catalogue, including dungeons with no quests for the current character. Membership comes from provider categories and aliases; missing or unclassified quests may be absent. Entrance markers stay on their zone maps.
 - Item-started quest markers cover recorded NPC drops and object/container sources, including nested containers, on supported world maps. Each source has one recorded spawn per map; this is a source location, not a guaranteed drop or an inferred area center. Vendor purchases, reward-only items, unrecorded sources, phased points, and invalid coordinates are omitted. Inside-instance sources remain in preparation lists.
 - Specialization, spell, unclassified event requirements, and unavailable profession/reputation state remain unverified and hidden by default. Opt-in uncertain markers do not establish eligibility. Identified seasonal pickups remain hidden until their holiday is confirmed active.
 - Completed repeatable quests are conservatively hidden; daily/reset availability is not implemented.

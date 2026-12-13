@@ -60,7 +60,8 @@ return function(ns,check,loadAddon)
     check(sections.chains[1].steps[1].status=='completed' and sections.chains[2].steps[3].status=='in log','completed and accepted steps stay visible in their chains')
     accepted={} completed={}
     local list=ns.ListDungeons(ns.Data,player)
-    check(#list==21 and list[1].id==2437 and list[1].eligible,'instance browser includes twenty-one dungeons with RFC ordered for character level')
+    local catalogueCount=0 for _ in pairs(ns.DungeonMaps) do catalogueCount=catalogueCount+1 end
+    check(#list==catalogueCount and list[1].id==2437 and list[1].eligible,'instance browser includes every mapped dungeon with RFC ordered for character level')
     check(ns.Data.dungeons[718].name=='Wailing Caverns' and ns.Data.dungeons[209].name=='Shadowfang Keep','additional early Horde dungeons are included')
     local shard=ns.Data.pickups[6981][1]
     check(shard.kind=='Item' and shard.insideDungeon==718 and shard.droppedBy=='Mutanus the Devourer','item-started dungeon quest identifies actual inside source')
@@ -90,14 +91,14 @@ return function(ns,check,loadAddon)
         value.SetDesaturated=function()end
         value.GetStringHeight=function()return 14 end
         value.GetStringWidth=function(self)return #(self.text or '')*6 end
-        value.GetEffectiveScale=function()return 1 end
+        value.GetEffectiveScale=function(self)return (self.scale or 1)*(self.parent and self.parent:GetEffectiveScale() or 1) end
         value.GetParent=function(self)return self.parent end
         value.GetRight=function()return nil end
         value.GetAlpha=function(self)return self.alpha or 1 end
         value.SetAlpha=function(self,alpha)self.alpha=alpha end
         value.SetFrameStrata=function(self,strata)self.strata=strata end
         value.GetFrameStrata=function(self)return self.strata or 'MEDIUM' end value.GetFrameLevel=function()return 10 end
-        value.SetFrameLevel=function()end value.SetScale=function()end value.EnableMouse=function()end
+        value.SetFrameLevel=function()end value.SetScale=function(self,scale)self.scale=scale end value.EnableMouse=function()end
         value.SetChecked=function(self,state)self.checked=state end
         value.GetChecked=function(self)return self.checked end
         value.SetCustomOnMouseUpHandler=function(self,callback)self.customClick=callback end
@@ -107,6 +108,7 @@ return function(ns,check,loadAddon)
         value.RegisterForClicks=function(self,click)self.registeredClick=click end
         value.SetMouseClickEnabled=function(self,enabled)self.mouseClicks=enabled end
         value.SetMouseMotionEnabled=function(self,enabled)self.mouseMotion=enabled end
+        value.RegisterEvent=function(self,event)self.events=self.events or {};self.events[event]=true end
         value.SetPosition=function()end
         value.SetWidth=function(self,width)self.width=width end
         value.GetWidth=function(self)return self.width or 294 end
@@ -194,6 +196,22 @@ return function(ns,check,loadAddon)
         target[name]=function(...)local result=original(...) callback(...) return result end
     end
     UIParent={GetLeft=function()return 0 end,GetBottom=function()return 0 end,GetRight=function()return nil end,GetEffectiveScale=function()return 1 end,GetWidth=function()return 1920 end}
+    local oldNativeQuest,oldSideToggle=WorldMapFrame.QuestLog,WorldMapFrame.SidePanelToggle
+    local nativeQuest=object();nativeQuest:Show();WorldMapFrame.QuestLog=nativeQuest
+    local function spokenNativeRelayout()
+        if SpokenPlacesPanel then SpokenPlacesPanel:SetPoint('TOPLEFT',WorldMapFrame,'TOPRIGHT',2,0) end
+    end
+    nativeQuest:HookScript('OnShow',spokenNativeRelayout)
+    nativeQuest:HookScript('OnHide',spokenNativeRelayout)
+    WorldMapFrame.SidePanelToggle=object();WorldMapFrame.SidePanelToggle:Show()
+    local oldDisabledTab=PanelTemplates_SetDisabledTabState
+    PanelTemplates_SetDisabledTabState=function(tab)tab.disabled=true end
+    local oldEarlyWidth=WorldMapFrame.GetWidth
+    WorldMapFrame.GetWidth=function()return 1000 end
+    local oldEarlyResize,oldEarlySelect,oldEarlyDeselect=PanelTemplates_TabResize,PanelTemplates_SelectTab,PanelTemplates_DeselectTab
+    PanelTemplates_TabResize=function(tab)tab:SetWidth(#tab.text*6+24)end
+    PanelTemplates_SelectTab=function(tab)tab.selected=true end
+    PanelTemplates_DeselectTab=function(tab)tab.selected=false end
     WorldMapFrame.IsVisible=function()return true end
     WorldMapFrame.GetEffectiveScale=function()return 1 end
     WorldMapFrame.GetLeft=function()return 100 end WorldMapFrame.GetRight=function()return 800 end
@@ -219,19 +237,29 @@ return function(ns,check,loadAddon)
     SpokenPlacesPanel.GetRight=function()return 1120 end
     local places,story,storyTab=SpokenPlaces,SpokenPlacesPanel,SpokenPlacesPanelToggle
     SpokenPlaces,SpokenPlacesPanel,SpokenPlacesPanelToggle=nil,nil,nil
+    local oldSetCVar,oldCVarBool=SetCVar,GetCVarBool
+    local questPreference=false
+    SetCVar=function(name,value)check(name=='questLogOpen','dock only changes its native quest-log preference');questPreference=value==1 end
+    GetCVarBool=function(name)if name=='questLogOpen' then return questPreference end;return oldCVarBool and oldCVarBool(name) end
+    local oldNativeQuestOpen=WorldMapFrame.HandleUserActionOpenQuestLog
+    local oldNativeQuestToggle=WorldMapFrame.HandleUserActionToggleQuestLog
+    WorldMapFrame.HandleUserActionOpenQuestLog=function()nativeQuest:Show()end
+    WorldMapFrame.HandleUserActionToggleQuestLog=function()nativeQuest:Show()end
+    local initialSpacer=WorldMapFrame.TitleCanvasSpacerFrame
+    WorldMapFrame.TitleCanvasSpacerFrame=object();WorldMapFrame.TitleCanvasSpacerFrame:SetHeight(67)
     ns.InstallDungeonButton()
-    check(ns.ZoneButton:IsShown() and ns.ZoneButton.point[2]==WorldMapFrame and ns.DungeonButton.point[2]==ns.ZoneButton,
-        'dock installs zone then dungeon tabs with Spoken absent at startup')
+    check(ns.ZoneButton:IsShown() and ns.ZoneButton.point[2]==ns.QuestLogButton and ns.DungeonButton.point[2]==ns.ZoneButton,
+        'quest log, zone and dungeon tabs are available without Spoken at startup')
     check(ns.ZoneButton.fillToInterior and ns.DungeonButton.fillToInterior,'both side tabs fill their masks like CharacterFrame tabs')
     SpokenPlaces,SpokenPlacesPanel,SpokenPlacesPanelToggle=places,story,storyTab
     places.IsPartOn=function()return false end
     ns.SyncDock()
-    check(not ns.GetStorySurfaces() and ns.ZoneButton.point[2]==WorldMapFrame,
+    check(not ns.GetStorySurfaces() and ns.ZoneButton.point[2]==ns.QuestLogButton,
         'disabled Places module uses the standalone layout even with its frames loaded')
     places.IsPartOn=function()return true end
     places.Get=function(_,key)if key=='showMapPanel' then return false end end
     ns.SyncDock()
-    check(not ns.GetStorySurfaces() and ns.ZoneButton.point[2]==WorldMapFrame,
+    check(not ns.GetStorySurfaces() and ns.ZoneButton.point[2]==ns.QuestLogButton,
         'disabled Spoken map panel uses the standalone layout')
     places.Get=nil
     ns.SyncDock()
@@ -264,26 +292,57 @@ return function(ns,check,loadAddon)
     ns.SyncDock()
     check(ns.DungeonButton.point==beforeCombat,'native and companion layout mutations are deferred during combat')
     InCombatLockdown=oldCombat
-    check(ns.DungeonButton.point[2]==ns.ZoneButton and ns.ZoneButton.point[2]==SpokenPlacesPanel
-        and SpokenPlacesPanelToggle.point[2]==SpokenPlacesPanel,'windowed tabs stack in story, zone, dungeon order')
+    check(ns.QuestLogButton.point[2]==WorldMapFrame and ns.ZoneButton.point[2]==ns.QuestLogButton
+        and ns.DungeonButton.point[2]==ns.ZoneButton and ns.StoryButton.point[2]==ns.DungeonButton,
+        'windowed tabs stack in quest log, zone, dungeon, lore order')
+    check(nativeQuest:IsShown() and ns.QuestLogButton.checked and not SpokenPlacesPanel:IsShown(),
+        'quest log is the only selected page at startup')
     local queueDock=ns.QueueDock
     local dockQueued=false
     ns.QueueDock=function()dockQueued=true end
     SpokenPlacesPanelToggle:SetPoint('TOPLEFT',WorldMapFrame,'TOPRIGHT',0,-30)
-    check(dockQueued and ns.ZoneButton.point[2]==SpokenPlacesPanel and ns.DungeonButton.point[2]==ns.ZoneButton,
+    check(dockQueued and ns.ZoneButton.point[2]==ns.QuestLogButton and ns.DungeonButton.point[2]==ns.ZoneButton,
         'a delayed Spoken reanchor queues a correction without pulling the quest tabs back to the map')
     ns.QueueDock=queueDock
     ns.SyncDock()
-    check(SpokenPlacesPanelToggle.point[2]==SpokenPlacesPanel,'the next dock layout restores the Spoken tab beside the panel')
+    check(not SpokenPlacesPanelToggle:IsShown(),'the obsolete Spoken side tab stays hidden after its own reanchor')
     local oldGetMap=WorldMapFrame.GetMapID
     local browserMapID=947
     WorldMapFrame.GetMapID=function()return browserMapID end
     ns.OpenDungeons()
     check(ns.DungeonFrame and ns.DungeonFrame:IsShown(),'native dungeon companion opens')
-    check(ns.DungeonFrame.NineSlice:IsShown() and ns.DungeonFrame.TitleContainer:IsShown()
-        and ns.DungeonFrame.title==ns.L.dungeons and ns.DungeonFrame.Search.points.TOPLEFT[5]==-33,
-        'windowed icon tabs retain a titled native panel and its header spacing')
-    check(ns.DungeonFrame.dungeonID==nil and #ns.DungeonFrame.Rows==21,'world map lists all known instances before selection')
+    check(not questPreference and not nativeQuest:IsShown(),
+        'custom-page visibility matches the native preference so M closes in one press')
+    WorldMapFrame:HandleUserActionToggleQuestLog()
+    check(nativeQuest:IsShown() and questPreference and ns.QuestLogButton.checked and not ns.DungeonFrame:IsShown(),
+        'native L action returns from a custom page to the real quest log')
+    ns.OpenDungeons()
+
+    check(not ns.DungeonFrame.NineSlice:IsShown() and not ns.DungeonFrame.TitleContainer:IsShown()
+        and ns.DungeonFrame.title==ns.L.dungeons and ns.DungeonFrame.Search.points.TOPLEFT[5]==-9,
+        'windowed replacement reclaims the floating header inside the shared slot')
+    check(ns.DungeonFrame.dungeonID==nil and #ns.DungeonFrame.Rows==catalogueCount,'world map lists all known instances before selection')
+    local drownedCard
+    for _,row in ipairs(ns.DungeonFrame.Rows) do if row.step.id==2970 then drownedCard=row end end
+    check(drownedCard and drownedCard.step.entranceMissing and drownedCard.Status:IsShown()
+        and drownedCard.Status.text==ns.L.entranceUnrecorded,
+        'map-only Drowned City card explicitly explains its missing entrance coordinates')
+    local cardArt={}
+    for _,row in ipairs(ns.DungeonFrame.Rows) do
+        if row:IsShown() and row.kind=='instance' then
+            check(row.Art.file~=nil,'every dungeon card has assigned loading-screen artwork: '..row.step.id)
+            check(type(row.step.levelLow)=='number' and type(row.step.levelHigh)=='number'
+                and row.step.levelLow>0 and row.step.levelHigh>=row.step.levelLow,
+                'every dungeon card has a valid recommended level range: '..row.step.id)
+            cardArt[row.step.id]=row.Art.file
+        end
+    end
+    check(cardArt[1581]==131833 and cardArt[717]==131870,
+        'restored Deadmines and Stockade cards use their matching Blizzard loading screens')
+    local deadminesLow,deadminesHigh=ns.DungeonLevelRange(1581,ns.Data)
+    local stockadeLow,stockadeHigh=ns.DungeonLevelRange(717,ns.Data)
+    check(deadminesLow==17 and deadminesHigh==26 and stockadeLow==24 and stockadeHigh==32,
+        'restored dungeon ranges use the same Classic Era Group Finder convention as the other cards')
     check(ns.DungeonFrame.MapScope:GetChecked() and ns.DungeonFrame.MapScope.Text.text==ns.L.currentMap,
         'dungeon browser starts with the labelled current-map checkbox enabled')
     check(ns.DungeonFrame.PanelSurface.Base.color[4]==1
@@ -299,7 +358,7 @@ return function(ns,check,loadAddon)
         for _,hook in ipairs(ns.DungeonFrame.hooks.OnSizeChanged or {}) do hook(ns.DungeonFrame) end
         local crop=ns.DungeonFrame.PanelSurface.Background.texCoord
         local sourceWidth,sourceHeight=(crop[2]-crop[1])*512,(crop[4]-crop[3])*256
-        check(math.abs(sourceWidth/sourceHeight-(size[1]-8)/(size[2]-18))<.000001,
+        check(math.abs(sourceWidth/sourceHeight-(size[1]-8)/(size[2]-8))<.000001,
             'parchment crop preserves the source grain proportions on tall and wide panels')
     end
     ns.DungeonFrame:SetSize(originalWidth,originalHeight)
@@ -348,7 +407,7 @@ return function(ns,check,loadAddon)
         local crop=background.texCoord
         local sourceRatio=((crop[2]-crop[1])*307)/((crop[4]-crop[3])*510)
         check(background.fill==ns.DungeonFrame.PanelSurface
-            and math.abs(sourceRatio-(size[1]-8)/(size[2]-18))<.000001,
+            and math.abs(sourceRatio-(size[1]-8)/(size[2]-8))<.000001,
             'spiderweb art covers the whole normal, maximized and wide panel without distortion')
         check(crop[1]>=0 and crop[2]==1 and crop[3]==0 and crop[4]<=1,
             'spiderweb cropping stays within the texture and preserves the top-right decoration')
@@ -364,7 +423,7 @@ return function(ns,check,loadAddon)
     check(ns.DungeonFrame.EmptyAction:GetScript('OnClick')==emptyClick,'empty-state refresh keeps the registered click handler stable')
     ns.DungeonFrame.EmptyAction:GetScript('OnClick')(ns.DungeonFrame.EmptyAction)
     local worldwide,worldwideCount=dungeonCards()
-    check(worldwideCount==21 and worldwide[2437] and worldwide[209] and not ns.Settings.dungeonCurrentMap
+    check(worldwideCount==catalogueCount and worldwide[2437] and worldwide[209] and not ns.Settings.dungeonCurrentMap
         and not ns.DungeonFrame.MapScope:GetChecked() and not ns.DungeonFrame.EmptyState:IsShown(),
         'empty-state action disables map filtering and displays the world dungeon list')
     check(ns.DungeonFrame.PanelSurface.Background.file==panelMaterial,
@@ -390,7 +449,7 @@ return function(ns,check,loadAddon)
         'no search results do not introduce another illustration')
     ns.DungeonFrame.EmptyAction:GetScript('OnClick')(ns.DungeonFrame.EmptyAction)
     local _,clearedCount=dungeonCards()
-    check(clearedCount==21 and ns.DungeonFrame.Search:GetText()=='' and not ns.DungeonFrame.EmptyState:IsShown(),
+    check(clearedCount==catalogueCount and ns.DungeonFrame.Search:GetText()=='' and not ns.DungeonFrame.EmptyState:IsShown(),
         'clear-search action restores the list and removes the empty state')
     ns.CloseDungeons()
     ns.OpenDungeons()
@@ -400,9 +459,21 @@ return function(ns,check,loadAddon)
     ns.DungeonFrame.MapScope:GetScript('OnClick')(ns.DungeonFrame.MapScope)
     browserMapID=947
     ns.UpdateDungeonFrame()
-    check(ns.DungeonFrame.point[2]==SpokenPlacesPanel and ns.DungeonFrame.point[3]=='TOPLEFT','dungeon panel replaces story in the same slot')
-    check(ns.DungeonFrame:GetWidth()==320 and ns.DungeonFrame:GetHeight()==500 and not SpokenPlacesPanel:IsShown(),'replacement matches story dimensions and collapses story')
-    check(ns.ZoneButton.point[2]==ns.DungeonFrame,'quest tabs anchor to the active replacement panel')
+    ns.Data.dungeons[900001]={name='Fixture dungeon',quests={},entrances={}}
+    ns.OpenDungeons(900001)
+    check(ns.DungeonFrame.DetailBanner:IsShown() and ns.DungeonFrame.EmptyState:IsShown()
+        and ns.DungeonFrame.Empty.text==ns.L.noDungeonQuests,
+        'selecting a dungeon with no source quests shows its detail banner and empty explanation')
+    ns.Data.quests[900002]={name='Other faction quest',requiredRaces=1}
+    ns.Data.dungeons[900001].quests={900002}
+    ns.UpdateDungeonFrame()
+    check(ns.DungeonFrame.EmptyState:IsShown() and ns.DungeonFrame.Empty.text==ns.L.noCharacterDungeonQuests,
+        'a dungeon with no quests for this character stays selectable and explains the empty checklist')
+    ns.Data.dungeons[900001],ns.Data.quests[900002]=nil,nil
+    ns.OpenDungeons()
+    check(ns.DungeonFrame.points.TOPLEFT[2]==ns.MapPanelColumn and not nativeQuest:IsShown(),'dungeon panel replaces story in the same slot')
+    check(ns.DungeonFrame.points.BOTTOMRIGHT[2]==ns.MapPanelColumn and not SpokenPlacesPanel:IsShown(),'replacement fills the shared column and hides the former story panel')
+    check(ns.ZoneButton.point[2]==ns.QuestLogButton,'quest tabs anchor to the active replacement panel')
     check(ns.DungeonFrame.template=='DefaultPanelFlatTemplate','flat native frame has no portrait')
     mapAlpha=.35 mapHooks.OnUpdate()
     check(ns.DungeonFrame:GetAlpha()==.35 and ns.DungeonButton:GetAlpha()==.35,'open dungeon panel and tab follow movement fading while Spoken is installed')
@@ -413,6 +484,7 @@ return function(ns,check,loadAddon)
     GetCVarBool=function()return true end
     ns.DungeonFrame.IsMouseOver=function()return true end
     mapHooks.OnShow()
+    ns.OpenDungeons()
     check(not fadePredicate(),'hovering the visible dungeon panel inhibits the native movement fade')
     ns.DungeonFrame.IsMouseOver=function()return false end
     check(fadePredicate(),'leaving the map and side panel allows native fading')
@@ -440,10 +512,12 @@ return function(ns,check,loadAddon)
     check(instanceRow.CardBorder:IsShown(),'dungeon artwork has a button border')
     instanceRow:GetScript('OnClick')(instanceRow)
     check(ns.DungeonFrame.dungeonID==2437,'instance browser can select RFC')
+    ns.DungeonButton.customClick()
+    check(ns.DungeonFrame.dungeonID==2437,'clicking the active dungeon tab preserves the selected dungeon detail')
     local dungeonFrame=ns.DungeonFrame
     check(not dungeonFrame.MapScope:IsShown() and not dungeonFrame.Search:IsShown(),
         'scope and search controls are hidden while showing a dungeon quest checklist')
-    check(dungeonFrame.DetailBanner.points.TOPLEFT[4]==2 and dungeonFrame.DetailBanner.points.TOPRIGHT[4]==-2,
+    check(dungeonFrame.DetailBanner.points.TOPLEFT[4]==4 and dungeonFrame.DetailBanner.points.TOPRIGHT[4]==-4,
         'detail artwork spans the panel inside its frame border')
     check(not ns.DungeonFrame.BackButton and not ns.DungeonFrame.MapButton and not ns.DungeonFrame.EntranceButton,
         'dungeon detail leaves navigation to the map')
@@ -623,13 +697,13 @@ return function(ns,check,loadAddon)
     check(extraWidth==12,'closing the map restores the original native allowance')
     WorldMapFrame.IsShown=function()return true end
     mapHooks.OnShow()
-    check(not SpokenPlacesPanel:IsShown() and SpokenPlacesPanelToggle:IsShown(),'map close collapses Spoken while keeping its tab available on reopen')
+    check(not SpokenPlacesPanel:IsShown() and not SpokenPlacesPanelToggle:IsShown() and nativeQuest:IsShown() and ns.QuestLogButton.checked,'reopening the map defaults to quest log and keeps the old Spoken tab hidden')
     SpokenPlaces=nil SpokenPlacesPanel=nil SpokenPlacesPanelToggle=nil
     ns.OpenDungeons()
     ns.SyncDock()
     mapAlpha=.5 mapHooks.OnUpdate()
     check(ns.DungeonFrame:GetAlpha()==.5 and ns.DungeonButton:GetAlpha()==.5,'movement fading also follows the map without Spoken')
-    check(ns.DungeonButton:IsShown() and ns.ZoneButton.point[2]==ns.DungeonFrame,
+    check(ns.DungeonButton:IsShown() and ns.ZoneButton.point[2]==ns.QuestLogButton,
         'without Spoken both windowed tabs remain available beside the dungeon panel')
     WorldMapFrame.IsShown=function()return false end
     mapHooks.OnHide()
@@ -639,7 +713,7 @@ return function(ns,check,loadAddon)
     WorldMapFrame.IsShown=oldMapShown
     mapAlpha=1 mapHooks.OnUpdate()
     check(ns.DungeonButton:GetAlpha()==1,'closed-panel tab follows the map back to full opacity')
-    check(ns.ZoneButton:IsShown() and ns.ZoneButton.point[2]==WorldMapFrame,'without Spoken zone quests takes the first right-side tab')
+    check(ns.ZoneButton:IsShown() and ns.ZoneButton.point[2]==ns.QuestLogButton,'without Spoken zone quests takes the first right-side tab')
     local zoneMapID=1413
     WorldMapFrame.GetMapID=function()return zoneMapID end
     WorldMapFrame.SetMapID=function(_,id)zoneMapID=id end
@@ -654,7 +728,7 @@ return function(ns,check,loadAddon)
         'windowed Zone Quests opens in the same dock and selects its tab')
     check(zoneFrame.Navigation==nil and zoneFrame.Header:IsShown() and #zoneFrame.Rows>100,
         'windowed Barrens shows its checklist without breadcrumbs')
-    check(zoneFrame.Header.points.TOPLEFT[4]==2 and zoneFrame.Header.points.TOPRIGHT[4]==-2
+    check(zoneFrame.Header.points.TOPLEFT[4]==4 and zoneFrame.Header.points.TOPRIGHT[4]==-4
         and zoneFrame.Header.Art.file==1851084 and zoneFrame.Header.Title.text:find('10-25',1,true),
         'zone header spans the frame and shows Barrens artwork and the fallback level range')
     local oldMapLevels=C_Map.GetMapLevels
@@ -725,9 +799,10 @@ return function(ns,check,loadAddon)
     for _,row in ipairs(zoneFrame.Rows) do
         if row:IsShown() and row.quest.id==865 then row:GetScript('OnClick')(row) break end
     end
-    check(selectedQuest==865 and zoneFrame:IsShown(),'a logged zone quest opens its native details instead of a pickup')
+    check(selectedQuest==865 and nativeQuest:IsShown() and not zoneFrame:IsShown(),'a logged zone quest selects the native log to show its details')
     accepted[865]=nil
     QuestMapFrame_OpenToQuestDetails=nativeDetails
+    ns.OpenZoneQuests()
     WorldMapFrame:SetMapID(1414)
     ns.Refresh()
     local durotar
@@ -758,11 +833,14 @@ return function(ns,check,loadAddon)
     undercity:GetScript('OnClick')(undercity)
     check(zoneMapID==1458 and zoneFrame.Header.Art.file==131839 and zoneFrame.Scroll:IsShown(),
         'World picker navigates across continents to the city checklist and fallback artwork')
+    local sourceData=ns.Data
+    ns.Data={maps={[2482]={}},mapNames=sourceData.mapNames,quests={},pickups={},dungeons={},raceMasks=sourceData.raceMasks,faction=sourceData.faction}
     WorldMapFrame:SetMapID(2482)
     ns.Refresh()
     check(zoneFrame.Header:IsShown() and not zoneFrame.Progress:IsShown() and not zoneFrame.Filter:IsShown()
         and zoneFrame.Empty.text=='No zone quests are recorded in the current source.',
         'mapped source gaps keep the zone header and explain the missing checklist')
+    ns.Data=sourceData
     zoneMapID=1413
     ns.Refresh()
     check(zoneFrame.Scroll:IsShown() and zoneFrame.mapID==1413,
@@ -793,50 +871,45 @@ return function(ns,check,loadAddon)
     WorldMapFrame.IsMaximized=function()return true end
     UIParent.GetHeight=function()return 1080 end
     ns.SyncDock()
-    local fullscreenResizeCount=resizeCount
-    local column=canvas.point[2]
-    check(column.parent==WorldMapFrame and not ns.DungeonButton:IsShown()
-        and canvas.point[3]=='LEFT' and canvas.point[4]==0, 'fullscreen map ends at its side column without a tab gutter')
-    check(column:GetFrameStrata()=='FULLSCREEN' and ns.DungeonFrame:GetFrameStrata()=='FULLSCREEN',
-        'fullscreen column and dungeon panel sit below the native dropdown strata')
-    check(column.Dungeons.template=='PanelTopTabButtonTemplate' and column.Dungeons.selected
-        and column.Zones.template=='PanelTopTabButtonTemplate' and not column.Story:IsShown(),
-        'standalone fullscreen offers native zone and dungeon tabs')
-    check(column.Dungeons:GetWidth()==#ns.L.dungeons*6+24
-        and column.Zones:GetWidth()==#ns.L.zoneQuests*6+24
-        and column.Dungeons:GetWidth()~=column.Zones:GetWidth()
-        and column.minTabWidth==nil and column.maxTabWidth==nil,
-        'fullscreen tabs hug each label rather than sharing the panel width equally')
-    check(canvas.DockBorder:IsShown() and canvas.DockBorder.layout=='InsetFrameTemplate'
-        and ns.DungeonFrame.DockBorder.template=='QuestLogBorderFrameTemplate'
-        and zoneFrame.DockBorder.template=='QuestLogBorderFrameTemplate',
-        'maximized map retains its plain inset while side panels use the actual Blizzard quest-list border')
-    check(ns.DungeonsOpen and ns.DungeonFrame:IsShown() and ns.DungeonFrame.points.TOPLEFT[2]==column,
-        'fullscreen opens the dungeon panel inside the column when Spoken is absent')
-    check(not ns.DungeonFrame.TitleContainer:IsShown() and not zoneFrame.TitleContainer:IsShown(),
-        'checklist panels omit titles already supplied by their dock tabs')
-    check(not ns.DungeonFrame.NineSlice:IsShown() and not zoneFrame.NineSlice:IsShown()
-        and ns.DungeonFrame.Search.points.TOPLEFT[5]==-9
-        and zoneFrame.OverviewSearch.points.TOPLEFT[5]==-9
-        and zoneFrame.Header.points.TOPLEFT[5]==-4
-        and ns.DungeonFrame.Bg.points.TOPLEFT[5]==-4,
-        'headerless panels remove the title-bar art and reclaim its content and background space')
-    check(column.Dungeons:GetHeight()==32 and column.Zones.point[5]==-32
-        and column.Zones.point[1]=='BOTTOMLEFT' and column.Zones.point[2]==column
-        and ns.DungeonFrame.points.TOPLEFT[5]==-32,
-        'fullscreen reserves the complete native tab hit area above the panel')
+    local column=ns.MapPanelColumn
+    check(column.parent==UIParent and not ns.DungeonButton:IsShown()
+        and canvas.point[2]==column and canvas.point[3]=='LEFT' and canvas.point[4]==0,
+        'maximized viewport ends at the single shared column; custom navigation stays outside the map gamepad tree')
+    check(column.Story.disabled,'missing Spoken leaves a disabled fourth text tab after native deselection')
+    check(column.Quests.selected and nativeQuest:IsShown() and not ns.DungeonFrame:IsShown(),
+        'maximizing retains the selected quest log instead of forcing an extra dungeon panel')
+    check(column.Quests.point[2]==column.TabBar and column.Zones.point[2]==column.Quests
+        and column.Dungeons.point[2]==column.Zones and column.Story.point[2]==column.Dungeons,
+        'maximized tabs follow quest log, zone quests, dungeon quests, spoken lore order')
+    check(column.Dungeons:GetWidth()==#ns.L.dungeons*6+24 and column.Zones:GetWidth()==#ns.L.zoneQuests*6+24,
+        'maximized text tabs hug their labels')
+    check(column:GetWidth()==(WorldMapFrame.questLogWidth or 333),
+        'maximized quest log retains the same native slot width as the working windowed layout')
+    check(column.TabBar:GetWidth()*column.TabBar.scale<=column:GetWidth()+.001 and column.TabHeight<=32,
+        'four full tab labels fit their native-width row without widening the quest list')
+    check(column.points.TOPRIGHT[5]==-25 and nativeQuest.points.TOPLEFT[5]==-column.TabHeight,
+        'maximized tabs start under the map title rather than below an empty navigation spacer')
+    check(nativeQuest.DockBackdrop:IsShown() and nativeQuest.DockBackdrop.fill==nativeQuest,
+        'native artwork keeps its size over a full-height dark quest-log base')
+    check(canvas.DockBorder:IsShown() and canvas.DockBorder.layout=='InsetFrameTemplate',
+        'maximized map retains its plain inset border')
     column.Dungeons:GetScript('OnClick')()
-    check(ns.DungeonsOpen and ns.DungeonFrame:IsShown() and not ns.DungeonFrame.CloseButton:IsShown(),'fullscreen dungeon panel stays open')
-    ns.CloseDungeons()
+    check(ns.DungeonsOpen and not nativeQuest:IsShown() and ns.DungeonFrame:IsShown() and column.Dungeons.selected
+        and ns.DungeonFrame.points.TOPLEFT[2]==column and ns.DungeonFrame.points.TOPLEFT[5]==-column.TabHeight,
+        'dungeon tab replaces the native quest log below fullscreen tabs')
+    check(not ns.DungeonFrame.NineSlice:IsShown() and not ns.DungeonFrame.CloseButton:IsShown()
+        and ns.DungeonFrame.DockBorder.template=='QuestLogBorderFrameTemplate',
+        'replacement pages use the Blizzard quest-list border without floating close/header chrome')
+    column.Dungeons:GetScript('OnClick')()
+    check(ns.DungeonsOpen and ns.DungeonFrame:IsShown() and column.Dungeons.selected,
+        'clicking the active tab cannot close the only selected page')
+    ns.CloseDungeons();ns.SyncDock()
+    check(nativeQuest:IsShown() and column.Quests.selected,'closing a custom page returns to quest log')
     SpokenPlacesPanel=object()
-    SpokenPlacesPanel.TitleContainer=object()
-    SpokenPlacesPanel.TitleContainer:Show()
-    SpokenPlacesPanel.NineSlice=object()
-    SpokenPlacesPanel.NineSlice:Show()
+    SpokenPlacesPanel.TitleContainer=object();SpokenPlacesPanel.TitleContainer:Show()
+    SpokenPlacesPanel.NineSlice=object();SpokenPlacesPanel.NineSlice:Show()
     local storyHolder=object()
-    storyHolder:SetPoint('TOPLEFT',SpokenPlacesPanel,'TOPLEFT',7,-25)
-    SpokenPlacesPanel.rim=object()
-    SpokenPlacesPanel.rim.parent=storyHolder
+    SpokenPlacesPanel.rim=object();SpokenPlacesPanel.rim.parent=storyHolder
     SpokenPlacesPanelToggle=object()
     local renderedStory
     SpokenPlacesPanel.page={Show=function(_,info)renderedStory=info end}
@@ -845,56 +918,62 @@ return function(ns,check,loadAddon)
         GetMapName=function()return 'Zone story'end,
         GetLoreWithFallback=function(_,mapID)return {},mapID end,
         PlaceLine=function()return ''end,IsPending=function()return false end,LoreText=function()return 'Lore'end,
-        RefreshPanel=function()
-        if not WorldMapFrame:IsMaximized() then SpokenPlacesPanel:Show() end
-    end}
+        RefreshPanel=function()SpokenPlacesPanel:Show();SpokenPlacesPanelToggle:Show()end}
     ns.SyncDock()
-    check(SpokenPlacesPanel:IsShown() and SpokenPlacesPanel.points.TOPLEFT[2]==column and WorldMapFrame:IsMaximized(),
-        'Spoken public page API loads fullscreen lore without altering the native maximized method')
-    check(renderedStory and renderedStory.text=='Lore','fullscreen story is populated through public lore data')
-    check(not SpokenPlacesPanel.TitleContainer:IsShown() and not SpokenPlacesPanel.NineSlice:IsShown()
-        and storyHolder.points.TOPLEFT[5]==-5 and not SpokenPlacesPanel.rim:IsShown()
-        and SpokenPlacesPanel.DockBorder.template==ns.ZoneFrame.DockBorder.template,
-        'Place Story removes its outer header and raises the existing lore page into the space')
-    check(SpokenPlacesPanel:GetFrameStrata()=='FULLSCREEN' and column.Story.template=='PanelTopTabButtonTemplate'
-        and column.Story.selected and not column.Dungeons.selected,'Spoken stays below menus and selects its native tab')
-    check(column.Story.point[1]=='BOTTOMLEFT' and column.Story.point[2]==column
-        and column.Story.point[3]=='TOPLEFT' and column.Story.point[4]==3
-        and column.Zones.point[2]==column.Story and column.Dungeons.point[2]==column.Zones,
-        'fullscreen tabs align left in story, zone quests, dungeon quests order')
-    column.Zones:GetScript('OnClick')()
-    check(ns.ZoneFrame:IsShown() and not SpokenPlacesPanel:IsShown() and column.Zones.selected
-        and ns.ZoneFrame.points.TOPLEFT[2]==column and not ns.ZoneFrame.CloseButton:IsShown(),
-        'fullscreen Zone Quests replaces story inside the same dock')
-    WorldMapFrame:SetMapID(1414)
-    ns.Refresh()
-    check(zoneFrame.Overview:IsShown() and not zoneFrame.Header:IsShown() and column.Zones.selected,
-        'fullscreen zoom also switches the open zone panel to continent cards')
-    column.Dungeons:GetScript('OnClick')()
-    check(ns.DungeonFrame:IsShown() and column.Dungeons.selected and not column.Story.selected
-        and not SpokenPlacesPanel:IsShown() and not SpokenPlacesPanelToggle:IsShown(),
-        'switching from Spoken swaps panels inside the same column')
+    check(nativeQuest:IsShown() and not SpokenPlacesPanel:IsShown(),
+        'late loading Spoken does not steal the selected quest log')
     column.Story:GetScript('OnClick')()
-    check(SpokenPlacesPanel:IsShown() and not ns.DungeonFrame:IsShown(),'the fullscreen story button switches back to lore')
-    check(resizeCount==fullscreenResizeCount,'fullscreen switches leave the native zoom bounds in place')
-    WorldMapFrame.IsMaximized=function()return false end
+    check(SpokenPlacesPanel:IsShown() and not nativeQuest:IsShown() and column.Story.selected
+        and SpokenPlacesPanel.points.TOPLEFT[2]==column and renderedStory and renderedStory.text=='Lore',
+        'Spoken public page API renders lore in the same fullscreen slot')
+    check(not SpokenPlacesPanel.NineSlice:IsShown() and not SpokenPlacesPanel.TitleContainer:IsShown()
+        and not SpokenPlacesPanel.rim:IsShown() and storyHolder.points.TOPLEFT[5]==-5,
+        'lore uses the shared inset without its former outer title and page rim')
+    column.Zones:GetScript('OnClick')()
+    check(ns.ZoneFrame:IsShown() and not SpokenPlacesPanel:IsShown() and not nativeQuest:IsShown() and column.Zones.selected,
+        'zone quests exclusively replaces lore in the shared slot')
+    SpokenPlaces:RefreshPanel()
+    check(ns.ZoneFrame:IsShown() and not SpokenPlacesPanel:IsShown() and not SpokenPlacesPanelToggle:IsShown(),
+        'Spoken refresh cannot reopen the old adjacent panel or its toggle')
+    WorldMapFrame:SetMapID(1414);ns.Refresh()
+    check(zoneFrame.Overview:IsShown() and column.Zones.selected,'map navigation refreshes the selected zone page')
+    local mapScaleMethod=WorldMapFrame.GetEffectiveScale
+    WorldMapFrame.GetEffectiveScale=function()return .8 end
+    SpokenPlacesPanel.parent=WorldMapFrame
     ns.SyncDock()
-    check(canvas.point[4]==-3 and resizeCount==fullscreenResizeCount+1,'windowed viewport and native zoom bounds are rebuilt together')
-    check(ns.DungeonFrame.NineSlice:IsShown() and ns.DungeonFrame.TitleContainer:IsShown()
-        and zoneFrame.NineSlice:IsShown() and zoneFrame.TitleContainer:IsShown()
-        and SpokenPlacesPanel.NineSlice:IsShown() and SpokenPlacesPanel.TitleContainer:IsShown()
-        and SpokenPlacesPanel.rim:IsShown() and storyHolder.points.TOPLEFT[5]==-25
-        and not canvas.DockBorder:IsShown() and not ns.DungeonFrame.DockBorder:IsShown()
-        and ns.DungeonFrame.Search.points.TOPLEFT[5]==-33 and zoneFrame.Header.points.TOPLEFT[5]==-28,
-        'minimizing restores all three titled shells, original story rim and windowed content insets')
+    check(SpokenPlacesPanel.scale==1 and column.scale==.8,'map-parented Spoken keeps unit scale instead of multiplying the map scale twice')
+    mapAlpha=.5;ns.SyncDockAlpha()
+    check(SpokenPlacesPanel:GetAlpha()==1,'map-parented lore inherits fading once rather than being dimmed twice')
+    mapAlpha=1;WorldMapFrame.GetEffectiveScale=mapScaleMethod;SpokenPlacesPanel.parent=nil
+    ns.SyncDock()
+    column.Quests:GetScript('OnClick')()
+    check(nativeQuest:IsShown() and not ns.ZoneFrame:IsShown() and column.Quests.selected,
+        'first tab restores the actual native quest log')
+    for _,key in ipairs({'zones','dungeons','story'}) do
+        ns.SelectMapPanel(key)
+        WorldMapFrame.IsShown=function()return false end;mapHooks.OnHide()
+        WorldMapFrame.IsShown=function()return true end;mapHooks.OnShow()
+        check(ns.ActiveMapPanel=='quests' and nativeQuest:IsShown() and column.Quests.selected
+            and not ns.DungeonFrame:IsShown() and not ns.ZoneFrame:IsShown() and not SpokenPlacesPanel:IsShown(),
+            'closing and reopening from '..key..' always selects only quest log')
+    end
+    WorldMapFrame.IsMaximized=function()return false end;ns.SyncDock()
+    check(nativeQuest:IsShown() and ns.QuestLogButton.checked and ns.QuestLogButton:IsShown()
+        and not column.Quests:IsShown() and canvas.point[2]==column,
+        'minimizing keeps one embedded quest-log slot and restores side icon tabs')
+    check(not nativeQuest.DockBackdrop:IsShown(),'minimizing restores the original windowed quest-log background')
+    ns.StoryButton.customClick()
+    check(SpokenPlacesPanel:IsShown() and ns.StoryButton.checked and not nativeQuest:IsShown()
+        and SpokenPlacesPanel.points.TOPLEFT[2]==column,'windowed lore also replaces the native quest log')
+    ns.QuestLogButton.customClick()
     for _,size in ipairs({{1920,1080},{2560,1440},{3440,1440}}) do
-        for _,questWidth in ipairs({0,338}) do
+        for _,panelWidth in ipairs({333,460}) do
             for _,art in ipairs({{1002,668},{1600,1000}}) do
-                local width,height=ns.GetMaximizedMapSize(size[1],size[2],67,340,questWidth,art[1],art[2])
-                local viewportWidth,viewportHeight=width-340-questWidth-5,height-67-2
+                local width,height=ns.GetMaximizedMapSize(size[1],size[2],67,panelWidth,art[1],art[2])
+                local viewportWidth,viewportHeight=width-panelWidth-5,height-67-2
                 check(math.abs(viewportWidth/viewportHeight-art[1]/art[2])<.000001
                     and width<=size[1]-30+.001 and height<=size[2]+.001,
-                    'maximized artwork fills its viewport proportionally at HD, 1440p and ultrawide with either quest-log state')
+                    'maximized map reserves exactly one column and preserves art ratio at HD, 1440p and ultrawide')
             end
         end
     end
@@ -910,4 +989,12 @@ return function(ns,check,loadAddon)
     NineSliceUtil=oldNineSliceUtil
     WorldMapFrame.GetAlpha=oldMapAlpha
     WorldMapFrame.GetAttribute,SetUIPanelAttribute,UpdateUIPanelPositions=oldGetAttribute,oldSetPanel,oldUpdatePanels
+    WorldMapFrame.QuestLog,WorldMapFrame.SidePanelToggle=oldNativeQuest,oldSideToggle
+    WorldMapFrame.TitleCanvasSpacerFrame=initialSpacer
+    WorldMapFrame.GetWidth=oldEarlyWidth
+    PanelTemplates_SetDisabledTabState=oldDisabledTab
+    SetCVar,GetCVarBool=oldSetCVar,oldCVarBool
+    WorldMapFrame.HandleUserActionOpenQuestLog=oldNativeQuestOpen
+    WorldMapFrame.HandleUserActionToggleQuestLog=oldNativeQuestToggle
+    PanelTemplates_TabResize,PanelTemplates_SelectTab,PanelTemplates_DeselectTab=oldEarlyResize,oldEarlySelect,oldEarlyDeselect
 end

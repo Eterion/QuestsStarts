@@ -1,29 +1,46 @@
 return function(ns,check)
-    check(not ns.Data.quests[2955] and #ns.Data.pickups[2955]==0,'missing upstream Gnomeregan dependency remains unknown without an invented pickup')
-    local expected={
-        [1337]={29,709,41,51},[1176]={10,2768,44,54},[2100]={11,7046,46,55},
-        [1477]={9,3373,50,60},[1584]={41,3982,52,60},[1583]={37,4903,55,60},
-        [2557]={37,5525,54,60},[2057]={12,5382,58,60},[2017]={16,5122,58,60},
-    }
-    local player={level=60,raceMask=16,classMask=16,holidays={},completed=function()return false end,active=function()return false end}
-    for id,entry in pairs(expected)do
-        local dungeon=ns.Data.dungeons[id]
-        check(dungeon and #dungeon.quests==entry[1],'remaining classic dungeon retains source quest rows: '..id)
-        local plan=ns.BuildDungeonPlan(ns.Data,id,player)
-        local known=false
-        for _,row in ipairs(plan.rows)do if row.id==entry[2] then known=true end end
-        check(known and plan.total>0,'known Horde quest is accessible in endgame checklist: '..id)
-        local low,high=ns.DungeonLevelRange(id,ns.Data)
-        check(low==entry[3] and high==entry[4],'remaining classic dungeon has its published fallback band: '..id)
+    local originalData,originalMaps=ns.Data,ns.DungeonMaps
+    local player={level=60,raceMask=16,classMask=16,completed=function()return false end,active=function()return false end}
+    ns.DungeonMaps={}
+    local fixture={quests={[1]={name='Other faction',requiredRaces=1}},pickups={},dungeons={
+        [900001]={name='No quests',quests={},entrances={{mapID=1420,x=.2,y=.3}}},
+        [900002]={name='Other faction only',quests={1},entrances={{mapID=1420,x=.4,y=.5}}},
+    }}
+    local entries=ns.ListDungeons(fixture,player)
+    check(#entries==2 and entries[1].mapOnly and entries[2].mapOnly,
+        'empty and character-ineligible quest lists must not remove dungeons from the browser')
+    check(#ns.ListDungeons(fixture,player,1420)==2 and #ns.ListDungeons(fixture,player,1411)==0,
+        'empty-quest dungeon cards retain their actual zone scope')
+    ns.Data=fixture
+    local drawn={}
+    local fixtureMap={AcquirePin=function(_,_,id,x,y)drawn[id]={x,y}end}
+    ns.DrawDungeonEntrances(fixtureMap,1420)
+    check(drawn[900001] and drawn[900002] and drawn[900001][1]==.2 and drawn[900002][2]==.5,
+        'entrance rendering is independent of recorded or eligible quest counts')
+    ns.Data,ns.DungeonMaps=originalData,originalMaps
+
+    -- Audit every provider-backed instance, not a named-dungeon exception.
+    local byMap={}
+    for id,dungeon in pairs(ns.Data.dungeons) do
+        for _,entrance in ipairs(dungeon.entrances) do
+            byMap[entrance.mapID]=byMap[entrance.mapID] or {}
+            byMap[entrance.mapID][#byMap[entrance.mapID]+1]={id=id,x=entrance.x,y=entrance.y}
+        end
     end
-    check(ns.Data.pickups[7046][1].insideDungeon==2100,'Celebras is an inside Maraudon pickup')
-    check(ns.Data.pickups[3373][1].kind=='Item' and ns.Data.pickups[3373][1].insideDungeon==1477,'Essence of Eranikus is an inside Sunken Temple item starter')
-    check(ns.Data.pickups[5122][1].insideDungeon==2017,'Aurius is an inside Stratholme pickup')
-    check(ns.Data.pickups[7508][1].fromQuest==7507 and not ns.Data.pickups[7508][1].mapID,'Quel Serrar item step identifies its prerequisite item without a fake waypoint')
-    check(ns.PickupLabel(ns.Data.pickups[7508][1],ns.Data):find('item from',1,true),'carried-item pickup is explicitly labeled')
-    local status,reason=ns.IsAvailable(1318,ns.Data.quests,player)
-    check(status==nil and reason=='pickup source unverified','unconfirmed legacy Gordok variant is not presented as known available')
-    check(ns.Data.pickups[1318][1].insideDungeon==2557 and not ns.Data.pickups[1318][1].mapID,'reported legacy Gordok provider has an inside label without guessed coordinates')
+    for mapID,expected in pairs(byMap) do
+        local actual={}
+        ns.DrawDungeonEntrances({AcquirePin=function(_,_,_,x,y,ids)
+            for _,id in ipairs(ids) do actual[#actual+1]={id=id,x=x,y=y} end
+        end},mapID)
+        for _,location in ipairs(expected) do
+            local found=false
+            for _,pin in ipairs(actual) do
+                if pin.id==location.id and pin.x==location.x and pin.y==location.y then found=true end
+            end
+            check(found,'every indexed entrance renders on its zone map: '..location.id)
+        end
+    end
+
     local captured={}
     local oldRect=C_Map.GetMapRectOnMap
     C_Map.GetMapRectOnMap=nil

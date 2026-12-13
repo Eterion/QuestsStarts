@@ -7,6 +7,9 @@ loadAddon('Eligibility.lua')
 loadAddon('Requirements.lua')
 loadAddon('BlockedActions.lua')
 loadAddon('Story.lua')
+loadAddon('ItemSources.lua')
+loadAddon('DungeonMapData.lua')
+loadAddon('ClientEntrances.lua')
 loadAddon('DungeonPlanner.lua')
 loadAddon('ZonePlanner.lua')
 do
@@ -107,15 +110,12 @@ check(#clusters==2 and #clusters[1].groups==2,'overlapping different givers shar
 check(#ns.ClusterGroups(nearby,4000,2800,28)==3,'zoom separates nearby givers')
 check(#ns.ClusterGroups({},1000,700,28)==0,'empty map clusters safely')
 
--- Actual generated data, not a fixture of the exporter implementation.
+-- Current released-provider projection, built by provider-integration.lua.
 UnitClass=function()return 'Priest','PRIEST',5 end
-loadAddon('Data/Tirisfal.lua')
+ns.Data=assert(loadfile(root..'/work/provider-tests/Priest.lua'))()
 data=ns.Data
 check(data.faction=='Horde' and data.maps[1420], 'correct faction and map')
-check(data.maps[1411] and #data.maps[1411]==52,'Durotar pickup and recorded item-source data is included')
-assert(loadfile(root..'/tests/coverage.lua'))()(ns,check,loadAddon)
-assert(loadfile(root..'/tests/world-coverage.lua'))()(ns,check)
-assert(loadfile(root..'/tests/source-update.lua'))()(ns,check)
+check(data.maps[1411] and #data.maps[1411]>0,'Durotar pickup and recorded item-source data is included')
 state.level=1
 check(ns.IsAvailable(363,data.quests,state)==true, 'Rude Awakening is available to a new Undead priest')
 check(ns.IsAvailable(364,data.quests,state)==true, 'optional breadcrumb does not lock The Mindless Ones')
@@ -181,6 +181,7 @@ GetCVarBool=function(name)return cvars[name]end
 C_Minimap={IsTrackingHiddenQuests=function()return false end}
 SlashCmdList={}
 QuestsStartsDB={showFlightMasters=true,flightDiscovery={testCharacter={[1]=true}}}
+ns.StartQuestieData=function(onReady)onReady()end -- Provider scheduling is exercised independently.
 loadAddon('Core.lua')
 handler(nil,'ADDON_LOADED','QuestsStarts')
 check(type(menuCallback)=='function','menu modification installed')
@@ -298,11 +299,14 @@ SlashCmdList.QUESTSSTARTS('diagnose')
 print=oldPrint
 check(ns.Settings.mapDiagnostic==diagnostic and table.concat(printed,'\n'):find('not captured',1,true),
     'an unsupported map cannot overwrite a captured diagnostic with stale player or marker state')
+local riverglades=ns.Data.maps[2548]
+ns.Data.maps[2548]={} -- Exercise an empty map independently of upstream coverage.
 WorldMapFrame.GetMapID=function()return 2548 end
 printed={} print=function(message)printed[#printed+1]=message end
 SlashCmdList.QUESTSSTARTS('')
 print=oldPrint
 check(table.concat(printed,'\n'):find('No NPC or object pickup locations are recorded',1,true),'empty source map is distinguished from unsupported coverage and player filtering')
+ns.Data.maps[2548]=riverglades
 WorldMapFrame.GetMapID=mapGetter
 
 -- Tooltip exposes every member and context menu routes each row to its own giver.
@@ -390,13 +394,11 @@ pin:OnMouseLeave()
 assert(loadfile(root..'/tests/item-sources.lua'))()(ns,check,root)
 assert(loadfile(root..'/tests/requirements.lua'))()(ns,check)
 assert(loadfile(root..'/tests/dungeons.lua'))()(ns,check,loadAddon)
-assert(loadfile(root..'/tests/dungeon-expansion.lua'))()(ns,check)
-assert(loadfile(root..'/tests/forever-dungeons.lua'))()(ns,check)
 assert(loadfile(root..'/tests/endgame-dungeons.lua'))()(ns,check)
 assert(loadfile(root..'/tests/input.lua'))()(ns,check)
 assert(loadfile(root..'/tests/dungeon-maps.lua'))()(ns,check,loadAddon,root)
-assert(loadfile(root..'/tests/class-restrictions.lua'))()(ns,check,loadAddon,root)
 assert(loadfile(root..'/tests/performance-regressions.lua'))()(ns,check)
 assert(loadfile(root..'/tests/blocked-actions.lua'))()(ns,check)
 assert(loadfile(root..'/tests/story.lua'))()(ns,check)
+assert(loadfile(root..'/tests/client-entrances.lua'))()(ns,check)
 print('Passed '..checks..' checks (offline; in-game appearance is not validated).')

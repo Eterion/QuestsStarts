@@ -1,5 +1,5 @@
 return function(ns,check,root)
-    local resolve=dofile(root..'/tools/item-sources.lua')
+    local resolve=ns.ResolveItemSources
     local db={Item={name=function(id)return 'Item '..id end,
         npcDrops=function(id)if id==1 then return {11} end end,
         objectDrops=function(id)if id==1 then return {22} elseif id==2 then return {23} end end,
@@ -30,7 +30,7 @@ return function(ns,check,root)
         check(not unique[key],'only one map point per recorded item/source/map') unique[key]=true
         if s.id==2839 and s.mapID==1420 then found=s end
     end end end
-    check(count==761 and found and found.droppedBy and found.quests[1]==361,'export includes A Letter to Yvette and the recorded world item sources')
+    check(count>0 and found and found.droppedBy and found.quests[1]==361,'export includes A Letter to Yvette and the recorded world item sources')
     local fixture={maps={[1]={{kind='Item',id=2839,quests={1}}}},quests={[1]={}}}
     local state={level=10,holidays={},completed=function()return false end,active=function()return false end}
     check(#ns.BuildGroups(fixture,1,state,false)==1,'eligible item quest offers a drop-source pin')

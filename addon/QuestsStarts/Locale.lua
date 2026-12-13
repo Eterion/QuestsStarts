@@ -2,6 +2,11 @@ local _, ns = ...
 -- English fallback for the first prototype. Native quest titles replace names when cached.
 ns.L = {
     starts = 'Quest Starts',
+    questLog = 'Quest Log',
+    spokenLore = 'Spoken Lore',
+    spokenUnavailable = 'Spoken Lore (enable Spoken Places to use this tab)',
+    entranceUnrecorded = 'Entrance not recorded',
+    entranceUnrecordedHint = 'This dungeon is listed by its zone. Entrance coordinates are unavailable, so no entrance pin can be shown.',
     zoneQuests = 'Zone Quests',
     questGivers = 'Quest Givers',
     repeatableQuests = 'Repeatable Quests',
@@ -16,6 +21,7 @@ ns.L = {
     noMatchingDungeonsHint = 'Try another name or clear your search to see the list again.',
     clearSearch = 'Clear search',
     noDungeonQuests = 'No quests recorded yet',
+    noCharacterDungeonQuests = 'No quests for this character',
     noDungeonQuestsHint = 'You can still explore this dungeon using its map.',
     entrances = 'Dungeon Entrances',
     uncertain = 'Unverified Quest Pickups',
@@ -24,5 +30,5 @@ ns.L = {
     choosePickup = 'Click to choose a quest pickup',
     unavailableWaypoint = 'Waypoints are unavailable on this map.',
     unknown = 'Requirements need verification',
-    coverage = 'Horde pickup coverage: world zones and cities, including mapped Forever areas.',
+    coverage = 'Pickup coverage: world zones and cities, including mapped Forever areas.',
 }

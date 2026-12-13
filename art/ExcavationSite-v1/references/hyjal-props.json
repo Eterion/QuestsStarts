@@ -1,0 +1,381 @@
+{
+  "map": {
+    "name": "Excavation Site: Wetlands",
+    "floors": [
+      {
+        "id": "excavation-site-wetlands-1",
+        "label": "Wetlands",
+        "image": "/images/dungeons/excavation-site-wetlands-1-ad9ded355bdb.webp",
+        "width": 1024,
+        "height": 683,
+        "credit": {
+          "name": "Santiago Reyes",
+          "url": "https://asguevara433.wixsite.com/srmaps/post/proyecto-atlas-de-azeroth-forever"
+        }
+      }
+    ],
+    "bosses": [
+      {
+        "id": "excavation-site-wetlands-boss-1",
+        "name": "Saltspine",
+        "floor": 0,
+        "x": 0.55,
+        "y": 0.361,
+        "href": "#saltspine"
+      },
+      {
+        "id": "excavation-site-wetlands-boss-2",
+        "name": "Shadetooth",
+        "floor": 0,
+        "x": 0.305,
+        "y": 0.484,
+        "href": "#shadetooth"
+      },
+      {
+        "id": "excavation-site-wetlands-boss-3",
+        "name": "Relic Guardian",
+        "floor": 0,
+        "x": 0.324,
+        "y": 0.687,
+        "href": "#relic-guardian"
+      }
+    ],
+    "entrances": [
+      {
+        "floor": 0,
+        "x": 0.888,
+        "y": 0.258,
+        "label": "Entrance"
+      }
+    ],
+    "transitions": [],
+    "diorama": {
+      "url": "/models/assets/b54df36f4348c46b19cac9addb4d51be59e3892ef1dabc25ce436c5de9c3bc2a.hjm",
+      "image": "/images/dungeons/excavation-site-wetlands-3d-d564877fe7eeb424.webp",
+      "markers": [
+        {
+          "id": "entrance-0",
+          "kind": "entrance",
+          "name": "Instance entrance",
+          "position": [
+            3705.0821235207222,
+            166.31578578357224,
+            -2376.100144887383
+          ]
+        },
+        {
+          "id": "boss-260325",
+          "kind": "boss",
+          "name": "Shadetooth",
+          "bossId": "excavation-site-wetlands-boss-2",
+          "number": 2,
+          "position": [
+            3868.3109506659166,
+            138.88574666817476,
+            -1870.6650934716263
+          ]
+        },
+        {
+          "id": "boss-260326",
+          "kind": "boss",
+          "name": "Relic Guardian",
+          "bossId": "excavation-site-wetlands-boss-3",
+          "number": 3,
+          "position": [
+            4009.7401022022264,
+            167.80338053521518,
+            -1874.704475976747
+          ]
+        },
+        {
+          "id": "boss-260322",
+          "kind": "boss",
+          "name": "Saltspine",
+          "bossId": "excavation-site-wetlands-boss-1",
+          "number": 1,
+          "position": [
+            3784.749089423364,
+            145.115234375,
+            -2107.9955446999397
+          ]
+        },
+        {
+          "id": "quest-drop-relic-guardian",
+          "kind": "quest",
+          "name": "Relic Guardian",
+          "clusterKey": "drop-relic-guardian",
+          "note": "Quest item drop",
+          "quests": [
+            {
+              "id": 95664,
+              "name": "Elder Knowledge",
+              "href": "/quest/95664/elder-knowledge",
+              "side": "Horde"
+            },
+            {
+              "id": 95810,
+              "name": "Lost Relic Carry",
+              "href": "/quest/95810/lost-relic-carry",
+              "side": "Alliance"
+            }
+          ],
+          "position": [
+            4009.7401022022264,
+            167.80338053521518,
+            -1874.704475976747
+          ],
+          "portrait": "/models/assets/453f5f73d068c6d333a07721688623b4dcfe49890b000ba6adeb5bb821d7d9c4.webp"
+        },
+        {
+          "id": "objective-npc-260326",
+          "kind": "objective",
+          "name": "Relic Guardian",
+          "position": [
+            4009.7401022022264,
+            167.80338053521518,
+            -1874.704475976747
+          ],
+          "quests": [
+            {
+              "id": 95664,
+              "name": "Elder Knowledge",
+              "href": "/quest/95664/elder-knowledge",
+              "side": "Horde"
+            },
+            {
+              "id": 95810,
+              "name": "Lost Relic Carry",
+              "href": "/quest/95810/lost-relic-carry",
+              "side": "Alliance"
+            },
+            {
+              "id": 98824,
+              "name": "Prehistoric Prism",
+              "href": "/quest/98824/prehistoric-prism",
+              "side": "Alliance"
+            }
+          ],
+          "note": "Quest objective",
+          "portrait": "/models/assets/453f5f73d068c6d333a07721688623b4dcfe49890b000ba6adeb5bb821d7d9c4.webp"
+        },
+        {
+          "id": "objective-npc-260325",
+          "kind": "objective",
+          "name": "Shadetooth",
+          "position": [
+            3868.3109506659166,
+            138.88574666817476,
+            -1870.6650934716263
+          ],
+          "quests": [
+            {
+              "id": 95697,
+              "name": "Changing Tastes",
+              "href": "/quest/95697/changing-tastes",
+              "side": "Horde"
+            },
+            {
+              "id": 98815,
+              "name": "Highland Hides",
+              "href": "/quest/98815/highland-hides",
+              "side": null
+            }
+          ],
+          "note": "Quest objective",
+          "portrait": "/models/assets/30c55b89be82891db91134300f3377c5cb0611cb821825119bb847496972f407.webp"
+        },
+        {
+          "id": "objective-npc-260808",
+          "kind": "objective",
+          "name": "Highland Horror",
+          "position": [
+            3816.088395897941,
+            134.56963676723535,
+            -1639.1429703664362
+          ],
+          "quests": [
+            {
+              "id": 95646,
+              "name": "Horrors in the Highland",
+              "href": "/quest/95646/horrors-in-the-highland",
+              "side": "Alliance"
+            }
+          ],
+          "note": "Quest objective",
+          "portrait": "/models/assets/6d378dc37840d517f85eecc9b081d15ff980f7fbc77e709a6d098792ac75cd7d.webp"
+        },
+        {
+          "id": "turnin-npc-262465",
+          "kind": "turnin",
+          "name": "Daewyn Songblade",
+          "position": [
+            3880.4013469583574,
+            132.68980597603695,
+            -1623.257672023071
+          ],
+          "quests": [
+            {
+              "id": 95772,
+              "name": "Songblade Search",
+              "href": "/quest/95772/songblade-search",
+              "side": "Alliance"
+            }
+          ],
+          "note": "Quest turn-in",
+          "portrait": "/models/assets/eb91fa54de2261c570b9fabfaf39228a84da40ac41157b1b58c4f437b347a36d.webp"
+        },
+        {
+          "id": "quest-npc-262465",
+          "kind": "quest",
+          "name": "Daewyn Songblade",
+          "position": [
+            3880.4013469583574,
+            132.68980597603695,
+            -1623.257672023071
+          ],
+          "quests": [
+            {
+              "id": 95795,
+              "name": "Fallen in the Fen",
+              "href": "/quest/95795/fallen-in-the-fen",
+              "side": "Alliance"
+            }
+          ],
+          "note": "Quest pickup",
+          "portrait": "/models/assets/eb91fa54de2261c570b9fabfaf39228a84da40ac41157b1b58c4f437b347a36d.webp"
+        },
+        {
+          "id": "turnin-npc-262681",
+          "kind": "turnin",
+          "name": "Ardin Grassman",
+          "position": [
+            3997.289543280798,
+            170.98115388807128,
+            -1810.0981900343904
+          ],
+          "quests": [
+            {
+              "id": 95647,
+              "name": "Lost in the Thicket Things",
+              "href": "/quest/95647/lost-in-the-thicket-things",
+              "side": "Alliance"
+            }
+          ],
+          "note": "Quest turn-in",
+          "portrait": "/models/assets/cbc3c92af852e9e492ab2da7223f5ac03102cf9505a3db79c74ab38bc40bce06.webp"
+        },
+        {
+          "id": "quest-npc-262681",
+          "kind": "quest",
+          "name": "Ardin Grassman",
+          "position": [
+            3997.289543280798,
+            170.98115388807128,
+            -1810.0981900343904
+          ],
+          "quests": [
+            {
+              "id": 95809,
+              "name": "Heartwoven",
+              "href": "/quest/95809/heartwoven",
+              "side": "Alliance"
+            }
+          ],
+          "note": "Quest pickup",
+          "portrait": "/models/assets/cbc3c92af852e9e492ab2da7223f5ac03102cf9505a3db79c74ab38bc40bce06.webp"
+        }
+      ],
+      "preview": {
+        "width": 1440,
+        "height": 1000,
+        "center": [
+          3835.4169921875,
+          162.2177734375,
+          -2028.125
+        ],
+        "size": [
+          995.1570017106301,
+          395.50469576589194
+        ]
+      }
+    }
+  },
+  "name": "Excavation Site: Wetlands",
+  "otherBosses": [],
+  "bossDetails": {
+    "saltspine": {
+      "id": 260322,
+      "href": "/npc/260322/saltspine",
+      "type": "Beast",
+      "rank": "Elite",
+      "previews": [
+        {
+          "url": "/models/assets/a17d90f18d607853cce05484e0536996bb4867d500e0d57c6d736503cd1c0b79.hjm",
+          "idleUrl": "/models/assets/763472bbc26336a7546c96075fc1dce2c9f61537ba6a7f83853666aeb9e5726f.json.gz",
+          "image": "/models/assets/fdfdd979ceac7408fc143bea558d9e355a63dcb82eaa5c12e4944475b4647de6.webp",
+          "displayId": 144209,
+          "portraitFrame": {
+            "width": 602,
+            "height": 677,
+            "left": 77,
+            "top": 281,
+            "cropWidth": 453,
+            "cropHeight": 158
+          },
+          "notes": []
+        }
+      ],
+      "portrait": "/models/assets/64fd137ad722b530f37906ee53d67f9c57e8cfee5ed78264b6dd56966efbfab7.webp"
+    },
+    "shadetooth": {
+      "id": 260325,
+      "href": "/npc/260325/shadetooth",
+      "type": "Beast",
+      "rank": "Elite",
+      "previews": [
+        {
+          "url": "/models/assets/6b2fabe2520b957f35b5648cf00de514489f4fae308d1c4f2480d860ad22ae70.hjm",
+          "idleUrl": "/models/assets/203abbdd33cbdbe2bc42fb09b988493c52312ee73985799d8c9ee70e1f105a41.json.gz",
+          "image": "/models/assets/796fd83ecdb97427d18c9e2b83ed4f40bc13d78b91768a56c6fdceba25e14170.webp",
+          "displayId": 144210,
+          "portraitFrame": {
+            "width": 602,
+            "height": 677,
+            "left": 212,
+            "top": 249,
+            "cropWidth": 274,
+            "cropHeight": 242
+          },
+          "notes": []
+        }
+      ],
+      "portrait": "/models/assets/30c55b89be82891db91134300f3377c5cb0611cb821825119bb847496972f407.webp"
+    },
+    "relic-guardian": {
+      "id": 260326,
+      "href": "/npc/260326/relic-guardian",
+      "type": "Elemental",
+      "rank": "Elite",
+      "previews": [
+        {
+          "url": "/models/assets/425115c930099945c8166ea64d00b01ed3d7ad879c9d096ef8e0175e45afa390.hjm",
+          "idleUrl": "/models/assets/196ac0b0107038892f3710c08d35039e509c5151c868398bb39fc4b4388940b9.json.gz",
+          "image": "/models/assets/a77bc256a2da7ac696a521769a06eefe5b1917be482ba03509e8dd66b966f94a.webp",
+          "displayId": 144224,
+          "portraitFrame": {
+            "width": 602,
+            "height": 677,
+            "left": 131,
+            "top": 176,
+            "cropWidth": 372,
+            "cropHeight": 327
+          },
+          "notes": []
+        }
+      ],
+      "portrait": "/models/assets/453f5f73d068c6d333a07721688623b4dcfe49890b000ba6adeb5bb821d7d9c4.webp"
+    }
+  },
+  "hasLoot": true,
+  "data-astro-cid-podaxe6d": true
+}

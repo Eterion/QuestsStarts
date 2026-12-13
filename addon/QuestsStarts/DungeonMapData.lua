@@ -32,15 +32,7 @@ ns.DungeonMaps = {
         }),
     } },
     [16732] = { instanceID=2998, parent=1437, floors={
-        -- Minimap grid (33,36) to (39,41).
-        terrain("Excavation Site: Wetlands", 7, 360, 490, 3130, 2530, {
-            false, false, false, false, false, 7474475, 7474477,
-            7473414, 7473448, 7473454, 7473456, 7473458, 7474479, 7474481,
-            7473416, 7287260, 7287262, 7287264, 7473476, 7474483, 7474485,
-            7473418, 7287266, 7287268, 7287270, 7473482, 7474511, 7474513,
-            7473432, 7287272, 7287274, 7287276, 7473484, 7474515, 7474517,
-            7473434, 7473503, 7473509, 7473511, 7473486, 7474519, 7474521,
-        }),
+        floor(nil, "Excavation Site: Wetlands", bundled("ExcavationSite", "Wetlands_"), nil, ".tga"),
     } },
     [16544] = { instanceID=2959, parent=1416, floors={
         -- Minimap grid (30,30) to (32,32).

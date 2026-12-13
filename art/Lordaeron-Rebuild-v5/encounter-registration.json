@@ -1,0 +1,89 @@
+{
+  "atlasToRaw": [
+    [
+      1.1858234366618567,
+      7.821734354344217e-05,
+      -20.71689103225712
+    ],
+    [
+      -7.821734354344217e-05,
+      1.1858234366618567,
+      208.17821087102976
+    ]
+  ],
+  "inliers": 394,
+  "encounters": [
+    {
+      "name": "Witherfang",
+      "raw": [
+        452.4394878401648,
+        402.6220457635004
+      ],
+      "master": [
+        1033.6592317602472,
+        406.4330686452506
+      ],
+      "source": "Atlas boss label registered to raw client minimap; approximate encounter location"
+    },
+    {
+      "name": "The Baron",
+      "raw": [
+        349.28552006023733,
+        594.7322474116095
+      ],
+      "master": [
+        878.928280090356,
+        694.5983711174142
+      ],
+      "source": "Atlas boss label registered to raw client minimap; approximate encounter location"
+    },
+    {
+      "name": "Viktor the Vile",
+      "raw": [
+        146.51096386855656,
+        613.7187975639451
+      ],
+      "master": [
+        574.7664458028348,
+        723.0781963459177
+      ],
+      "source": "Atlas boss label registered to raw client minimap; approximate encounter location"
+    },
+    {
+      "name": "The Abandoned",
+      "raw": [
+        165.47749038094506,
+        512.9225539701906
+      ],
+      "master": [
+        603.2162355714177,
+        571.8838309552859
+      ],
+      "source": "Atlas boss label registered to raw client minimap; approximate encounter location"
+    },
+    {
+      "name": "Rath\u2019mael",
+      "raw": [
+        214.10008393391482,
+        571.0246954555364
+      ],
+      "master": [
+        676.1501259008722,
+        659.0370431833046
+      ],
+      "source": "Atlas boss label registered to raw client minimap; approximate encounter location"
+    },
+    {
+      "name": "Bjork",
+      "raw": [
+        167.83959473835648,
+        368.251938262757
+      ],
+      "master": [
+        606.7593921075347,
+        354.8779073941355
+      ],
+      "source": "Atlas boss label registered to raw client minimap; approximate encounter location"
+    }
+  ]
+}

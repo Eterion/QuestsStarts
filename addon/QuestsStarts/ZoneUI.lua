@@ -471,8 +471,6 @@ function ns.OpenZoneQuests()
     ns.ZoneQuestsOpen = true
     ns.ZoneFrame.Scroll:SetVerticalScroll(0)
     ns.ZoneFrame.Overview:SetVerticalScroll(0)
-    local story = ns.GetStorySurfaces()
-    if story and SpokenPlaces.SetMapPanelCollapsed then SpokenPlaces:SetMapPanelCollapsed(true) end
     ns.SyncDock()
     ns.UpdateZoneFrame()
 end

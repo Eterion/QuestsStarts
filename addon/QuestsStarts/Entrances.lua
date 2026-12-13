@@ -24,7 +24,8 @@ function ns.OpenEntranceDungeons(ids)
         root:CreateTitle(ns.L.dungeons)
         for _,id in ipairs(ids) do
             local target=id
-            root:CreateButton(ns.Data.dungeons[id].name,function()openEntranceDungeon(target)end)
+            local dungeon=ns.Data.dungeons[id] or ns.DungeonMaps[id]
+            root:CreateButton(dungeon.name,function()openEntranceDungeon(target)end)
         end
     end)
 end
@@ -122,12 +123,12 @@ function QuestsStartsEntrancePinMixin:OnAcquired(dungeonID,x,y,dungeonIDs)
     ns.ConfigurePinInput(self)
 end
 function QuestsStartsEntrancePinMixin:OnMouseEnter()
-    local dungeon=ns.Data.dungeons[self.dungeonID]
+    local dungeon=ns.Data.dungeons[self.dungeonID] or ns.DungeonMaps[self.dungeonID]
     if not dungeon then return end
     if self.Glow then self.Glow:Show() end
     local multiple=#self.dungeonIDs>1
     GameTooltip:SetOwner(self,'ANCHOR_RIGHT') GameTooltip:SetText(multiple and ns.L.entrances or dungeon.name,1,.82,0)
-    if multiple then for _,id in ipairs(self.dungeonIDs) do GameTooltip:AddLine(ns.Data.dungeons[id].name,1,1,1)end end
+    if multiple then for _,id in ipairs(self.dungeonIDs) do GameTooltip:AddLine((ns.Data.dungeons[id] or ns.DungeonMaps[id]).name,1,1,1)end end
     GameTooltip:AddLine('Dungeon Entrance',1,1,1)
     GameTooltip:AddLine(multiple and 'Click to choose a dungeon.' or 'Click to view dungeon quests.',.65,.65,.65,true)
     GameTooltip:Show()
@@ -155,17 +156,18 @@ function ns.DrawDungeonEntrances(map,mapID)
     -- on the same map so the pool cannot shuffle equal-level overlapping pins.
     local enabled=ns.Settings.showEntrances
     local previous=map.questsStartsEntrances
-    if previous and previous.mapID==mapID and previous.enabled==enabled and previous.data==ns.Data then
+    if previous and previous.mapID==mapID and previous.enabled==enabled and previous.data==ns.Data
+        and previous.clientRevision==ns.ClientEntranceRevision then
         ns.lastEntranceCount=previous.count
         return
     end
     if map.RemoveAllPinsByTemplate then map:RemoveAllPinsByTemplate(ns.EntrancePinTemplate) end
     ns.lastEntranceCount=0
-    map.questsStartsEntrances={mapID=mapID,enabled=enabled,data=ns.Data,count=0}
+    map.questsStartsEntrances={mapID=mapID,enabled=enabled,data=ns.Data,count=0,clientRevision=ns.ClientEntranceRevision}
     if not enabled then return end
     local groups={}
-    for id,dungeon in pairs(ns.Data.dungeons or {}) do
-        for _,location in ipairs(dungeon.entrances or {}) do
+    local function addDungeon(id)
+        for _,location in ipairs(ns.GetDungeonEntranceLocations(id,ns.Data,mapID)) do
             -- Like quest pickups, entrances belong to their recorded zone.
             -- Do not project them onto parent continent or world maps.
             local x,y
@@ -178,14 +180,17 @@ function ns.DrawDungeonEntrances(map,mapID)
             end
         end
     end
+    for id in pairs(ns.Data.dungeons or {}) do addDungeon(id) end
+    for id in pairs(ns.DungeonMaps or {}) do if not ns.Data.dungeons[id] then addDungeon(id) end end
     local keys={}
     for key in pairs(groups) do keys[#keys+1]=key end
     table.sort(keys)
     for _,key in ipairs(keys) do
         local group=groups[key]
-        table.sort(group.ids,function(a,b)return ns.Data.dungeons[a].name<ns.Data.dungeons[b].name end)
+        table.sort(group.ids,function(a,b)return (ns.Data.dungeons[a] or ns.DungeonMaps[a]).name<(ns.Data.dungeons[b] or ns.DungeonMaps[b]).name end)
         map:AcquirePin(ns.EntrancePinTemplate,group.ids[1],group.x,group.y,group.ids)
         ns.lastEntranceCount=ns.lastEntranceCount+1
     end
     map.questsStartsEntrances.count=ns.lastEntranceCount
+    map.questsStartsEntrances.clientRevision=ns.ClientEntranceRevision
 end

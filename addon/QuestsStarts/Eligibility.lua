@@ -91,7 +91,6 @@ function ns.IsAvailable(id, quests, state)
     end
     if unknown then return nil,unknown end
     if hasBit(q.specialFlags or 0, 2) and not event then return nil, 'event-gated quest' end
-    if q.sourceUnverified then return nil,'pickup source unverified' end
     return true
 end
 

@@ -1,0 +1,48 @@
+# Ruins of Lordaeron - full foundation rebuild v5
+
+Master: Surface.ora, 28 independently editable layers, 1536x1024.
+Native preview: Surface-native.png, 1003x668. Padded export: 1024x768.
+
+Stages
+1. Extend the selected NE foundation study to a full transparent architectural
+   painting, preserving the existing north-up layout.
+2. Review against registered client tiles. Geometry-review.png labels seven major
+   areas on both canvases; geometry-review.json records diagnostic matches and
+   rejected/approximate detections explicitly. The source client maps and prior
+   reviewed walkable mask remain hidden references.
+3. Separate ground, architecture and water. Remove the broad external generated
+   halo; replace the unwanted painted marbling with an isolated quiet khaki-vellum
+   material derived from our own generated parchment. Preserve narrow recesses
+   and deeper tight-passage shading on a separate layer.
+4. Ground-clipped encounter pigments carry the actual underlying luminance and
+   grain. Each wash and each native skull stamp is independently editable.
+5. New rough margin studies use the client Lordaeron gate/turret vocabulary, with
+   uneven searching pencil strokes and open interiors. There is no heraldic crest.
+6. A worn blank ribbon receives separate Friz title lettering. No Surface plaque.
+   Area names use Friz capitals with a restrained warm glyph edge, no boxes.
+
+References
+The full 52-sheet / 19-group Classic audit informed material and visual hierarchy.
+Urban/court subtype references: Capital Gardens, Scarlet Cathedral, Stratholme,
+Scholomance. Geometry: registered original client minimap and the existing plan.
+Local architectural subject reference: work/Lordaeron-3d-north.png.
+Skulls/portal are the unchanged native symbols from prior revisions. Font reference
+FrizQT.ttf is copied from the local DialogueUI installation for reproducible offline
+letter rasterization; the font is not included in the shipped addon. Blizzard owns
+its game artwork/font. The original map-title font identity is not independently
+verified; using the game font does not establish an exact historical face match.
+
+Limits
+The north court, outer perimeter, keep, canal corridors, junctions and graveyard
+were reviewed at map scale. Roof-hidden interiors and precise collision remain
+unverified. Existing encounter areas and the NE shared entrance/exit symbol are
+reference-based approximations, not measured live spawns. Rare captain marks a
+representative patrol area. No new floor, entrance or NPC data was invented.
+
+Production
+Built-in image_gen was used for three independent painting passes; prompts.txt
+stores the exact instructions and roles. build_layers.py assembles the ORA/PNGs.
+Run from repository root with PYTHONPATH=work/art-python, using Pillow, NumPy and
+OpenCV. Add --export to replace the twelve Surface_*.tga tiles. Every decoded
+24-bit uncompressed tile and the complete reassembly must match the padded preview
+pixel for pixel. export-sha256.json pins the resulting game tiles.

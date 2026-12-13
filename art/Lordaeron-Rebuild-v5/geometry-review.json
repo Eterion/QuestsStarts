@@ -1,0 +1,148 @@
+{
+  "method": "Native client reference and painted geometry visual registration review; circular landmark detection is diagnostic only, not collision verification.",
+  "landmarks": [
+    {
+      "name": "North junction",
+      "referenceEstimate": [
+        774,
+        274
+      ],
+      "detections": [
+        null,
+        [
+          768.5,
+          275.5,
+          20.2
+        ]
+      ],
+      "referenceMethod": "Visual registered-junction estimate; automated circle detection unavailable"
+    },
+    {
+      "name": "NW junction",
+      "referenceEstimate": [
+        565,
+        334
+      ],
+      "detections": [
+        [
+          563.5,
+          333.5,
+          14.9
+        ],
+        [
+          553.5,
+          334.5,
+          22.4
+        ]
+      ],
+      "centerDifferenceMasterPx": 10.0,
+      "referenceMethod": "Diagnostic circular landmark match, reviewed visually"
+    },
+    {
+      "name": "NE junction",
+      "referenceEstimate": [
+        986,
+        334
+      ],
+      "detections": [
+        [
+          990.5,
+          336.5,
+          16.3
+        ],
+        [
+          984.5,
+          334.5,
+          18.6
+        ]
+      ],
+      "centerDifferenceMasterPx": 6.3,
+      "referenceMethod": "Diagnostic circular landmark match, reviewed visually"
+    },
+    {
+      "name": "West junction",
+      "referenceEstimate": [
+        564,
+        540
+      ],
+      "detections": [
+        [
+          556.5,
+          540.5,
+          21.0
+        ],
+        [
+          551.5,
+          535.5,
+          23.0
+        ]
+      ],
+      "centerDifferenceMasterPx": 7.1,
+      "referenceMethod": "Diagnostic circular landmark match, reviewed visually"
+    },
+    {
+      "name": "East junction",
+      "referenceEstimate": [
+        986,
+        540
+      ],
+      "detections": [
+        [
+          989.5,
+          541.5,
+          15.1
+        ],
+        [
+          986.5,
+          541.5,
+          23.2
+        ]
+      ],
+      "centerDifferenceMasterPx": 3.0,
+      "referenceMethod": "Diagnostic circular landmark match, reviewed visually"
+    },
+    {
+      "name": "Central keep",
+      "referenceEstimate": [
+        767,
+        558
+      ],
+      "detections": [
+        [
+          772.5,
+          556.5,
+          82.1
+        ],
+        [
+          768.5,
+          549.5,
+          51.2
+        ]
+      ],
+      "centerDifferenceMasterPx": 8.1,
+      "referenceMethod": "Diagnostic circular landmark match, reviewed visually"
+    },
+    {
+      "name": "SE junction",
+      "referenceEstimate": [
+        864,
+        821
+      ],
+      "detections": [
+        [
+          879.5,
+          784.5,
+          22.1
+        ],
+        [
+          861.5,
+          825.5,
+          21.0
+        ]
+      ],
+      "automaticReferenceDetectionRejected": "Hough chose a neighboring circular prop rather than the canal junction; not a valid correspondence.",
+      "referenceMethod": "Visual registered-junction estimate, not a live coordinate measurement"
+    }
+  ],
+  "review": "All seven labeled landmark areas reviewed on identical registered canvases. Four junction circle detections compare within 3-10 master pixels (about 2-7 native pixels). North and SE use visual reference estimates; keep circle radii differ between roof/detail representations. This is geography validation at map scale, not exact collision or NPC spawn verification."
+}

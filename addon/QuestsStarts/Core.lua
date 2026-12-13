@@ -65,7 +65,7 @@ function ns.Refresh()
     if ns.UpdateZoneFrame then ns.UpdateZoneFrame() end
     if dungeonMap then return end
     if not ns.Data then ns.lastReason='Pickup data did not load.' return end
-    if UnitFactionGroup('player') ~= ns.Data.faction then ns.lastReason='This prototype covers Horde characters.' return end
+    if UnitFactionGroup('player') ~= ns.Data.faction then ns.lastReason='Character faction changed; reload to rebuild QuestieDB indexes.' return end
     if not WorldMapFrame:IsShown() then ns.lastReason='Open a covered zone map, then run /qs again.' return end
     local mapID = WorldMapFrame:GetMapID()
     ns.DrawDungeonEntrances(WorldMapFrame,mapID)
@@ -177,6 +177,7 @@ local function initialize()
     if type(ns.Settings.showEntrances) ~= 'boolean' then ns.Settings.showEntrances = true end
     if type(ns.Settings.dungeonCurrentMap) ~= 'boolean' then ns.Settings.dungeonCurrentMap = true end
     initialized = true
+    ns.StartQuestieData(function()
     ns.Provider = CreateFromMixins(ns.ProviderMixin)
     WorldMapFrame:AddDataProvider(ns.Provider)
     ns.InstallFilter()
@@ -185,21 +186,24 @@ local function initialize()
     ns.InstallDungeonMaps()
     if C_Calendar and C_Calendar.OpenCalendar then C_Calendar.OpenCalendar() end
     ns.QueueRefresh()
+    end)
 end
 
 events:SetScript('OnEvent', function(_, event, ...)
     if event=='ADDON_ACTION_BLOCKED' or event=='ADDON_ACTION_FORBIDDEN' then
         ns.RecordBlockedAction(event,...)
     elseif event == 'ADDON_LOADED' then
-        if ... == addonName then initialize() else ns.QueueDock() end
+        if ... == addonName then initialize() else ns.InvalidateClientEntrances();ns.QueueDock();ns.QueueRefresh() end
     elseif event=='GLOBAL_MOUSE_DOWN' or event=='GLOBAL_MOUSE_UP' then
         ns.HandleEntranceMouse(event,...)
     else
+        if event=='AREA_POIS_UPDATED' or event=='PLAYER_ENTERING_WORLD' then ns.InvalidateClientEntrances() end
         if event=='PLAYER_REGEN_ENABLED' then ns.QueueDock() end
         ns.QueueRefresh()
     end
 end)
 events:RegisterEvent('ADDON_LOADED')
+events:RegisterEvent('AREA_POIS_UPDATED')
 events:RegisterEvent('GLOBAL_MOUSE_DOWN')
 events:RegisterEvent('GLOBAL_MOUSE_UP')
 events:RegisterEvent('ADDON_ACTION_BLOCKED')
@@ -211,6 +215,10 @@ end
 SLASH_QUESTSSTARTS1 = '/qs'
 SlashCmdList.QUESTSSTARTS = function(message)
     message = (message or ''):lower():match('^%s*(.-)%s*$')
+    if not ns.Data and message~='blocked' then
+        print('QuestsStarts: '..(ns.DataError or 'Indexing QuestieDB; please wait.'))
+        return
+    end
     if message == 'on' or message == 'off' then
         ns.Settings.enabled = message == 'on'
         ns.QueueRefresh()
@@ -225,6 +233,7 @@ SlashCmdList.QUESTSSTARTS = function(message)
         local metadata=C_AddOns and C_AddOns.GetAddOnMetadata or GetAddOnMetadata
         local version=developmentBuild or (metadata and metadata(addonName,'Version'))
         print('QuestsStarts '..(version or '')..': '..ns.L.coverage)
+        print('Database: QuestieDB '..tostring(ns.Data.revision)..' (runtime provider).')
         print('Dungeon entrances on this map: '..(ns.lastEntranceCount or 0))
         print('Entrance button activations: '..(ns.entranceClickCount or 0))
         if ns.lastEntranceFocus then print('Entrance input focus: '..ns.lastEntranceFocus) end

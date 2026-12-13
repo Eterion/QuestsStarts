@@ -183,7 +183,7 @@ return function(ns, check, loadAddon, root)
     check(openedDungeon==16611 and ns.GetDisplayedDungeonMapID()==16611,
         'opening the map inside Ruins of Lordaeron selects the dungeon tiles')
     instanceType,instanceID='none',0
-    for _,id in ipairs({16919,16732,16544,2970,3039,2994,2974,3001}) do
+    for _,id in ipairs({16919,16544,2970,3039,2994,2974,3001}) do
         local definition=ns.DungeonMaps[id]
         ns.ShowDungeonMap(id)
         check(ns.GetDisplayedDungeonMapID()==id and mapID==definition.parent,
@@ -204,6 +204,27 @@ return function(ns, check, loadAddon, root)
         local unused=art.textures[#files+2]
         check(tileCount>0 and (not unused or not unused.shown),'smaller grids hide previously used textures')
     end
+    ns.ShowDungeonMap(16732)
+    check(ns.GetDisplayedDungeonMapID()==16732 and mapID==1437
+        and art.textures[2].file=='Interface\\AddOns\\QuestsStarts\\Maps\\ExcavationSite\\Wetlands_1.tga'
+        and art.textures[13].shown and art.textures[13].width==235 and art.textures[13].height==156,
+        'Excavation Site displays the illustrated map at native Classic dimensions')
+    check(not art.textures[14].shown and #frames==3,
+        'switching from a terrain grid to Excavation Site hides leftover tiles without new frames')
+    for i=1,12 do
+        local asset=assert(io.open(root..'/addon/QuestsStarts/Maps/ExcavationSite/Wetlands_'..i..'.tga','rb'))
+        local header=asset:read(18)
+        asset:close()
+        check(header:byte(3)==2 and header:byte(13)==0 and header:byte(14)==1
+            and header:byte(15)==0 and header:byte(16)==1 and header:byte(17)==24,
+            'Excavation Site contains twelve 256x256 uncompressed 24-bit TGA tiles')
+    end
+    instanceType,instanceID='party',2998
+    WorldMapFrame:SetMapID(1437)
+    scripts.OnShow()
+    check(openedDungeon==16732 and ns.GetDisplayedDungeonMapID()==16732,
+        'opening the map inside Excavation Site selects the illustrated floor')
+    instanceType,instanceID='none',0
     ns.ShowDungeonMap(718)
     check(art.textures[2].file=='Interface\\AddOns\\QuestsStarts\\Maps\\WailingCaverns\\WailingCaverns1_1.blp',
         'Wailing Caverns uses the archived pre-4.1 Blizzard map rather than the simplified client art')

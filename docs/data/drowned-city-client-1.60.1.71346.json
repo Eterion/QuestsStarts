@@ -1,0 +1,535 @@
+{
+  "clientBuild": "1.60.1.71346",
+  "locale": "enUS",
+  "inspectedAt": "2026-12-13",
+  "method": "Read local wowf CASC archives with CASCExplorer/CascLib, using published TACT keys, then DBCD and WoWDBDefs schemas; apply the installed DB cache overlay.",
+  "tools": {
+    "CASCExplorer": "351c140b79fce9c510ea4cf88735eec585d2e2ac",
+    "CascLib": "79abf98f17ac9bfc5b96922f4ccde9338a45a924",
+    "DBCD": "507dae2955ec72e83b8e7821f03d94fa69a47695"
+  },
+  "publishedKeyList": {
+    "url": "https://github.com/wowdev/TACTKeys/blob/master/WoW.txt",
+    "sha256": "5b1beaa8da6158113580c3c510e9da623708f6b0fd6911fb7cc85e3e0a62a0fc"
+  },
+  "hotfix": {
+    "file": "_forever_/Cache/ADB/enUS/DBCache.bin",
+    "build": 71346,
+    "sha256": "fcfc339741540479983eaf696a509d5b4fd4af8a7a2032145c2121d58dd24230"
+  },
+  "tables": {
+    "Map": {
+      "decodedRows": 81,
+      "bytes": 10157,
+      "sha256": "9e3d1fc91d1deb0872ca837150217f922fec25b8b3c86d4361798d69ce557be9",
+      "schemaSHA256": "dceab302ab1c45ee7ee8ef516859e0b13133616edd8cc39559c4a7759b816161"
+    },
+    "AreaTable": {
+      "decodedRows": 1421,
+      "bytes": 86205,
+      "sha256": "a17baff70849e66abd045078a0f7fc50b0c4ea4b26739ce37f1a912072d2c6b6",
+      "schemaSHA256": "88f79d7246f61ab20c423409c83f73f482d4510ae3eb879e0ac7e71d37dd29a7"
+    },
+    "AreaTrigger": {
+      "decodedRows": 333,
+      "bytes": 12222,
+      "sha256": "b5c773a5c624e7205c0ec5c7219fba5caf6ebb0a47cd4e286d4a5dcdc5233669",
+      "schemaSHA256": "1bd4d5f0378c855f190ba602ee30a727d12ea2c902667d4307194656d68f9116"
+    },
+    "AreaPOI": {
+      "decodedRows": 372,
+      "bytes": 37011,
+      "sha256": "a324d13157034027119b9e09ba1cb10100e25a4e6bc97cb259e55a231a9061e5",
+      "schemaSHA256": "736c650a10717d43eb8860a451603df74898d736334e5593d27a987c9fb68cbf"
+    },
+    "UiMap": {
+      "decodedRows": 60,
+      "bytes": 2362,
+      "sha256": "aa99de0e395b40abac190f8f6bba59035c886b8a0a67801f410a8baca548d66f",
+      "schemaSHA256": "618baef44dd16a4e70417fdcb34d515a613e16a65613214bcaa2556c19330a81"
+    },
+    "UiMapAssignment": {
+      "decodedRows": 61,
+      "bytes": 4018,
+      "sha256": "cc159ddd119a25be998316548eda7ac90a72c219db0547c82f23b79e66c07078",
+      "schemaSHA256": "e6c4ed6474030b76233e8a4f3324006f2e9150b93827aa49fde4b136753c1b05"
+    },
+    "JournalInstance": {
+      "decodedRows": 0,
+      "bytes": 244,
+      "sha256": "c472bd0542fb48dcb8f3b8a148960a1c3737f40226ec099d84b6bfd0112635c4",
+      "schemaSHA256": "ba267f884d65eda3cabb82f55384520dee532de0e74618f06ea828fdfd0de53f"
+    },
+    "LFGDungeons": {
+      "decodedRows": 76,
+      "bytes": 3875,
+      "sha256": "c10fb8aa1bf6068ac04ca610f1f3bb9198686132db3f9338f581270c9b59faa1",
+      "schemaSHA256": "dfa8311916de2668fae96be691e57681050c448db86796c31d03ab544e16d100"
+    },
+    "DungeonEncounter": {
+      "decodedRows": 403,
+      "bytes": 16374,
+      "sha256": "0d77fc0e49ea515a8828f32e17654b22dc25ea98a8d04c786de196f753c03300",
+      "schemaSHA256": "6e2a866a63e26cc901b55dcdc9885ec209f08d0f7c5a382f91ae41b5921d44ec"
+    },
+    "AreaTriggerActionSet": {
+      "decodedRows": 246,
+      "bytes": 2226,
+      "sha256": "6a14d6bc2d8bba7e73b7340aa813f61566cda18ba26de432bf77dc7c8bb9b2fa",
+      "schemaSHA256": "90653543a34383baa39da3c2b571bf7e9ba1135373d6e43ceacd14207bd0d122"
+    }
+  },
+  "dungeonMap": {
+    "ID": 2970,
+    "Directory": "2970",
+    "MapName_lang": "The Drowned City",
+    "MapDescription0_lang": "",
+    "MapDescription1_lang": "",
+    "PvpShortDescription_lang": "",
+    "PvpLongDescription_lang": "",
+    "Corpse": [
+      0,
+      0
+    ],
+    "MapType": 1,
+    "InstanceType": 1,
+    "ExpansionID": 0,
+    "AreaTableID": 16550,
+    "LoadingScreenID": 695,
+    "TimeOfDayOverride": -1,
+    "ParentMapID": -1,
+    "CosmeticParentMapID": -1,
+    "TimeOffset": 0,
+    "MinimapIconScale": 1,
+    "CorpseMapID": -1,
+    "MaxPlayers": 0,
+    "WindSettingsID": 136,
+    "ZmpFileDataID": 0,
+    "WdtFileDataID": 6992746,
+    "OceanLiquidTypeID": 1250,
+    "NavigationMaxDistance": 0,
+    "PreloadFileDataID": 0,
+    "Flags": [
+      8404573,
+      1040,
+      2347232
+    ]
+  },
+  "groupFinder": {
+    "ID": 3270,
+    "Name_lang": "The Drowned City",
+    "Description_lang": "",
+    "TypeID": 0,
+    "Subtype": 0,
+    "Faction": -1,
+    "IconTextureFileID": 0,
+    "RewardsBgTextureFileID": 0,
+    "PopupBgTextureFileID": 0,
+    "ExpansionLevel": 0,
+    "MapID": 0,
+    "DifficultyID": 0,
+    "MinGear": 0,
+    "Group_ID": 0,
+    "Order_index": 0,
+    "Required_player_condition_ID": 0,
+    "Random_ID": 0,
+    "ScenarioID": 0,
+    "FinalEncounterID": 0,
+    "Count_tank": 0,
+    "Count_healer": 0,
+    "Count_damage": 0,
+    "Min_count_tank": 0,
+    "Min_count_healer": 0,
+    "Min_count_damage": 0,
+    "Max_premade_count_tank": 0,
+    "Max_premade_count_healer": 0,
+    "Max_premade_count_damage": 0,
+    "Bonus_reputation_amount": 0,
+    "MentorItemLevel": 0,
+    "MentorCharLevel": 0,
+    "MaxPremadeGroupSize": 0,
+    "ContentTuningID": 4522,
+    "Flags": [
+      0,
+      0
+    ]
+  },
+  "areas": [
+    {
+      "ID": 16550,
+      "ZoneName": "TheDrownedCity",
+      "AreaName_lang": "The Drowned City",
+      "ContinentID": 2970,
+      "ParentAreaID": 0,
+      "AreaBit": 0,
+      "SoundProviderPref": 86,
+      "SoundProviderPrefUnderwater": 0,
+      "AmbienceID": 3463,
+      "UwAmbience": 2172,
+      "ZoneMusic": 3570,
+      "UwZoneMusic": 0,
+      "ExplorationLevel": 0,
+      "IntroSound": 0,
+      "UwIntroSound": 0,
+      "FactionGroupMask": 0,
+      "Ambient_multiplier": 0,
+      "MountFlags": 1,
+      "PvpCombatWorldStateID": -1,
+      "WildBattlePetLevelMin": 0,
+      "WildBattlePetLevelMax": 0,
+      "WindSettingsID": 0,
+      "ContentTuningID": 0,
+      "Flags": [
+        0,
+        128
+      ],
+      "LiquidTypeID": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "ID": 17853,
+      "ZoneName": "TheDrownedCity",
+      "AreaName_lang": "Sunken Hollow",
+      "ContinentID": 0,
+      "ParentAreaID": 33,
+      "AreaBit": 0,
+      "SoundProviderPref": 0,
+      "SoundProviderPrefUnderwater": 0,
+      "AmbienceID": 3469,
+      "UwAmbience": 0,
+      "ZoneMusic": 0,
+      "UwZoneMusic": 0,
+      "ExplorationLevel": 0,
+      "IntroSound": 0,
+      "UwIntroSound": 0,
+      "FactionGroupMask": 0,
+      "Ambient_multiplier": 0,
+      "MountFlags": 1,
+      "PvpCombatWorldStateID": -1,
+      "WildBattlePetLevelMin": 0,
+      "WildBattlePetLevelMax": 0,
+      "WindSettingsID": 0,
+      "ContentTuningID": 0,
+      "Flags": [
+        1073807360,
+        128
+      ],
+      "LiquidTypeID": [
+        0,
+        0,
+        0,
+        0
+      ]
+    }
+  ],
+  "outdoorMap": {
+    "Name_lang": "Stranglethorn Vale",
+    "ID": 1434,
+    "ParentUiMapID": 1415,
+    "Flags": 2,
+    "System": 0,
+    "Type": 3,
+    "BountySetID": 0,
+    "BountyDisplayLocation": 0,
+    "VisibilityPlayerConditionID": 0,
+    "HelpTextPosition": 0,
+    "BkgAtlasID": 0,
+    "AlternateUiMapGroup": 0,
+    "ContentTuningID": 0,
+    "AdventureMapTextureKitID": 0,
+    "MapArtZoneTextPosition": 0
+  },
+  "outdoorAssignment": {
+    "UiMin": [
+      0,
+      0
+    ],
+    "UiMax": [
+      1,
+      1
+    ],
+    "Region": [
+      -15422.916,
+      -4160.4165,
+      -1000000,
+      -11168.75,
+      2220.8333,
+      1000000
+    ],
+    "ID": 46744,
+    "UiMapID": 1434,
+    "OrderIndex": 0,
+    "MapID": 0,
+    "AreaID": 33,
+    "WMODoodadPlacementID": 0,
+    "WMOGroupID": 0,
+    "Field_11_2_5_62687_010": 0
+  },
+  "matchingEntrancePOIs": [],
+  "journalInstanceRows": 0,
+  "instanceAreaTriggers": [],
+  "stranglethornAreaTriggers": [
+    {
+      "Pos": [
+        -11634.8,
+        -54.0697,
+        13.4439
+      ],
+      "ID": 98,
+      "ContinentID": 0,
+      "PhaseUseFlags": 0,
+      "PhaseID": 0,
+      "PhaseGroupID": 0,
+      "Radius": 30,
+      "Box_length": 0,
+      "Box_width": 0,
+      "Box_height": 0,
+      "Box_yaw": 0,
+      "ShapeType": 0,
+      "ShapeID": 0,
+      "AreaTriggerActionSetID": 18451,
+      "Flags": 0
+    },
+    {
+      "Pos": [
+        -12153.621,
+        894.01373,
+        9.538913
+      ],
+      "ID": 196,
+      "ContinentID": 0,
+      "PhaseUseFlags": 0,
+      "PhaseID": 0,
+      "PhaseGroupID": 0,
+      "Radius": 80,
+      "Box_length": 0,
+      "Box_width": 0,
+      "Box_height": 0,
+      "Box_yaw": 0,
+      "ShapeType": 0,
+      "ShapeID": 0,
+      "AreaTriggerActionSetID": 18466,
+      "Flags": 0
+    },
+    {
+      "Pos": [
+        -14457,
+        496.45,
+        39.1392
+      ],
+      "ID": 862,
+      "ContinentID": 0,
+      "PhaseUseFlags": 0,
+      "PhaseID": 0,
+      "PhaseGroupID": 0,
+      "Radius": 28,
+      "Box_length": 0,
+      "Box_width": 0,
+      "Box_height": 0,
+      "Box_yaw": 0,
+      "ShapeType": 0,
+      "ShapeID": 0,
+      "AreaTriggerActionSetID": 18571,
+      "Flags": 0
+    },
+    {
+      "Pos": [
+        -14468,
+        457.513,
+        15.9822
+      ],
+      "ID": 1103,
+      "ContinentID": 0,
+      "PhaseUseFlags": 0,
+      "PhaseID": 0,
+      "PhaseGroupID": 0,
+      "Radius": 2,
+      "Box_length": 0,
+      "Box_width": 0,
+      "Box_height": 0,
+      "Box_yaw": 0,
+      "ShapeType": 0,
+      "ShapeID": 0,
+      "AreaTriggerActionSetID": 18589,
+      "Flags": 0
+    },
+    {
+      "Pos": [
+        -11204.5,
+        -2730.61,
+        14.8972
+      ],
+      "ID": 1426,
+      "ContinentID": 0,
+      "PhaseUseFlags": 0,
+      "PhaseID": 0,
+      "PhaseGroupID": 0,
+      "Radius": 2,
+      "Box_length": 0,
+      "Box_width": 0,
+      "Box_height": 0,
+      "Box_yaw": 0,
+      "ShapeType": 0,
+      "ShapeID": 0,
+      "AreaTriggerActionSetID": 18599,
+      "Flags": 0
+    },
+    {
+      "Pos": [
+        -11208.1,
+        -2960.48,
+        9.21449
+      ],
+      "ID": 1428,
+      "ContinentID": 0,
+      "PhaseUseFlags": 0,
+      "PhaseID": 0,
+      "PhaseGroupID": 0,
+      "Radius": 2,
+      "Box_length": 0,
+      "Box_width": 0,
+      "Box_height": 0,
+      "Box_yaw": 0,
+      "ShapeType": 0,
+      "ShapeID": 0,
+      "AreaTriggerActionSetID": 18601,
+      "Flags": 0
+    },
+    {
+      "Pos": [
+        -11337.4,
+        -2848.93,
+        9.34404
+      ],
+      "ID": 1429,
+      "ContinentID": 0,
+      "PhaseUseFlags": 0,
+      "PhaseID": 0,
+      "PhaseGroupID": 0,
+      "Radius": 2,
+      "Box_length": 0,
+      "Box_width": 0,
+      "Box_height": 0,
+      "Box_yaw": 0,
+      "ShapeType": 0,
+      "ShapeID": 0,
+      "AreaTriggerActionSetID": 18602,
+      "Flags": 0
+    },
+    {
+      "Pos": [
+        -11185.1,
+        -2834.63,
+        116.474
+      ],
+      "ID": 1446,
+      "ContinentID": 0,
+      "PhaseUseFlags": 0,
+      "PhaseID": 0,
+      "PhaseGroupID": 0,
+      "Radius": 2,
+      "Box_length": 0,
+      "Box_width": 0,
+      "Box_height": 0,
+      "Box_yaw": 0,
+      "ShapeType": 0,
+      "ShapeID": 0,
+      "AreaTriggerActionSetID": 18603,
+      "Flags": 0
+    },
+    {
+      "Pos": [
+        -11413.6,
+        1954.91,
+        14.2409
+      ],
+      "ID": 3552,
+      "ContinentID": 0,
+      "PhaseUseFlags": 0,
+      "PhaseID": 0,
+      "PhaseGroupID": 0,
+      "Radius": 22,
+      "Box_length": 0,
+      "Box_width": 0,
+      "Box_height": 0,
+      "Box_yaw": 0,
+      "ShapeType": 0,
+      "ShapeID": 0,
+      "AreaTriggerActionSetID": 18789,
+      "Flags": 0
+    },
+    {
+      "Pos": [
+        -12432.8,
+        205.169,
+        2.36515
+      ],
+      "ID": 3886,
+      "ContinentID": 0,
+      "PhaseUseFlags": 0,
+      "PhaseID": 0,
+      "PhaseGroupID": 0,
+      "Radius": 18,
+      "Box_length": 0,
+      "Box_width": 0,
+      "Box_height": 0,
+      "Box_yaw": 0,
+      "ShapeType": 0,
+      "ShapeID": 0,
+      "AreaTriggerActionSetID": 18828,
+      "Flags": 0
+    },
+    {
+      "Pos": [
+        -11915.8,
+        -1236.43,
+        96.1502
+      ],
+      "ID": 3928,
+      "ContinentID": 0,
+      "PhaseUseFlags": 0,
+      "PhaseID": 0,
+      "PhaseGroupID": 0,
+      "Radius": 10,
+      "Box_length": 0,
+      "Box_width": 0,
+      "Box_height": 0,
+      "Box_yaw": 0,
+      "ShapeType": 0,
+      "ShapeID": 0,
+      "AreaTriggerActionSetID": 18831,
+      "Flags": 0
+    },
+    {
+      "Pos": [
+        -14294.3,
+        516.088,
+        8.95399
+      ],
+      "ID": 4029,
+      "ContinentID": 0,
+      "PhaseUseFlags": 0,
+      "PhaseID": 0,
+      "PhaseGroupID": 0,
+      "Radius": 2,
+      "Box_length": 0,
+      "Box_width": 0,
+      "Box_height": 0,
+      "Box_yaw": 0,
+      "ShapeType": 0,
+      "ShapeID": 0,
+      "AreaTriggerActionSetID": 18878,
+      "Flags": 0
+    }
+  ],
+  "unavailableArchiveFiles": [
+    "WorldMapArea.db2",
+    "UiMapPOI.db2",
+    "WorldSafeLocs.db2"
+  ],
+  "conclusion": "No verified exterior entrance coordinate is provided by the inspected records. Map corpse fallback is unset; neither AreaPOI nor JournalInstance supplies an entrance. Outdoor area membership alone is not an entrance position. AreaTrigger positions have no destination-to-2970 linkage in the inspected client tables."
+}

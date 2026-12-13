@@ -29,7 +29,12 @@ if (Test-Path -LiteralPath $installedCore -PathType Leaf) {
 }
 $build = "$version-dev.$buildNumber"
 if ($PSCmdlet.ShouldProcess($target, "Deploy QuestsStarts $build")) {
-    $upstream = (Get-Content -LiteralPath (Join-Path $PSScriptRoot 'upstream-revision.txt') -Raw).Trim()
+    if (-not (Test-Path -LiteralPath (Join-Path $parent 'QuestieDB/QuestieDB_Forever.toc'))) { throw 'Install the QuestieDB Forever release before deploying QuestsStarts.' }
+    foreach ($retired in @('Data/Tirisfal.lua','Licenses/QuestieDB-LICENSE.md','Licenses/QuestieDB-PROVENANCE.md','Licenses/GPL-3.0.md')) {
+        $retiredPath = [IO.Path]::GetFullPath((Join-Path $target $retired))
+        if (-not $retiredPath.StartsWith($target+[IO.Path]::DirectorySeparatorChar)) { throw 'Invalid retired addon path.' }
+        if (Test-Path -LiteralPath $retiredPath -PathType Leaf) { Remove-Item -LiteralPath $retiredPath }
+    }
     foreach ($file in $files | Where-Object FullName -ne (Join-Path $source $coreName)) {
         $relative = [System.IO.Path]::GetRelativePath($source, $file.FullName)
         $destination = Join-Path $target $relative
@@ -37,7 +42,7 @@ if ($PSCmdlet.ShouldProcess($target, "Deploy QuestsStarts $build")) {
         Copy-Item -LiteralPath $file.FullName -Destination $destination -Force
         if ((Get-FileHash -LiteralPath $file.FullName).Hash -ne (Get-FileHash -LiteralPath $destination).Hash) { throw "Deploy verification failed: $relative" }
     }
-    @{addon='QuestsStarts';version=$version;developmentBuild=$build;upstream=$upstream;fileCount=$files.Count} | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $target 'QuestsStarts.build.json') -Encoding utf8
+    @{addon='QuestsStarts';version=$version;developmentBuild=$build;providerDependency='QuestieDB';fileCount=$files.Count} | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $target 'QuestsStarts.build.json') -Encoding utf8
     $localCore = $sourceCore -replace $buildMarker, ('local developmentBuild = "' + $build + '"')
     Set-Content -LiteralPath $installedCore -Value $localCore -Encoding utf8NoBOM -NoNewline
     if ((Get-Content -LiteralPath $installedCore -Raw) -cne $localCore) { throw "Deploy verification failed: $coreName" }

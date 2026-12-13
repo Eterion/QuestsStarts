@@ -1,6 +1,7 @@
 local _, ns = ...
 -- Blizzard loading-screen FileDataIDs from wowdev/wow-listfile.
 local dungeonArt={
+    [1581]=131833,[717]=131870, -- LoadScreenDeadmines / LoadScreenStormwindStockade.
     [2437]=131862,[718]=131882,[209]=131869,[719]=131823,[491]=131865,
     [721]=131841,[796]=131852,[722]=131864,[1337]=131876,[1176]=131885,
     [2100]=131850,[1477]=131872,[1584]=131824,[1583]=131825,[2557]=131835,
@@ -63,6 +64,7 @@ end
 
 function ns.HandleChecklistClick(owner,id,status,locations,closePanel)
     if status=='in log' then
+        if ns.SelectMapPanel then ns.SelectMapPanel('quests') end
         if QuestMapFrame_OpenToQuestDetails then QuestMapFrame_OpenToQuestDetails(id) end
         return
     end
@@ -394,6 +396,9 @@ function ns.UpdateDungeonFrame()
             title:SetWordWrap(true)
             title:SetTextColor(1,.89,.65)
             row:SetText(ns.ChecklistBannerTitle(step.name,step.levelLow,step.levelHigh))
+            row.Status:SetShown(step.entranceMissing==true)
+            row.Status:SetPoint('BOTTOMLEFT',row,'BOTTOMLEFT',12,9)
+            row.Status:SetText(step.entranceMissing and ns.L.entranceUnrecorded or '')
             local progress
             if step.mapOnly then
                 row.Progress:Hide()
@@ -411,6 +416,7 @@ function ns.UpdateDungeonFrame()
                 GameTooltip:SetOwner(self,'ANCHOR_RIGHT')
                 GameTooltip:SetText(ns.ChecklistBannerTitle(step.name,step.levelLow,step.levelHigh))
                 GameTooltip:AddLine(progress and progress..' completed' or 'Dungeon map',1,1,1)
+                if step.entranceMissing then GameTooltip:AddLine(ns.L.entranceUnrecordedHint,.8,.75,.65,true) end
                 GameTooltip:Show()
             end)
         else
@@ -474,7 +480,7 @@ function ns.UpdateDungeonFrame()
         end
         emptyShown=true
     end
-    if mapOnly and mapOnly.levelLow then
+    if mapOnly then
         frame.Search:Hide()
         empty(ns.L.noDungeonQuests,ns.L.noDungeonQuestsHint)
     elseif not dungeon then
@@ -504,6 +510,9 @@ function ns.UpdateDungeonFrame()
         ns.SetChecklistBannerArt(frame.DetailBanner.Art,dungeonArt[frame.dungeonID],frame:GetWidth()-4,detailHeight)
         frame.DetailBanner.Title:SetText(ns.ChecklistBannerTitle(dungeon.name,low,high))
         ns.UpdateQuestCountBadges(frame.CompletedCount,frame.InLogCount,plan.completed,plan.total,plan.accepted)
+        if plan.total==0 then
+            empty(#dungeon.quests>0 and ns.L.noCharacterDungeonQuests or ns.L.noDungeonQuests,ns.L.noDungeonQuestsHint)
+        end
         for _,key in ipairs({'in log','available','inside','chains','blocked','completed'}) do
             local entries=sections[key]
             if #entries>0 then
@@ -616,8 +625,6 @@ function ns.OpenDungeons(dungeonID)
     ns.DungeonFrame.dungeonID=ns.DungeonFrame.displayedDungeon or (dungeonID and ns.Data.dungeons[dungeonID] and dungeonID)
     if ns.DungeonFrame.dungeonID then ns.DungeonFrame.Search:ClearFocus() end
     ns.DungeonsOpen=true
-    local story=ns.GetStorySurfaces()
-    if story and SpokenPlaces and SpokenPlaces.SetMapPanelCollapsed then SpokenPlaces:SetMapPanelCollapsed(true) end
     ns.DungeonFrame.Scroll:SetVerticalScroll(0)
     ns.DungeonFrame:Show()
     ns.UpdateDungeonFrame()

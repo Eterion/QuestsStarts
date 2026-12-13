@@ -5,6 +5,7 @@ local recommendations={
     [2437]={13,18,lfgID=4},[718]={17,24,lfgID=1},[209]={22,30,lfgID=8},
     -- Classic Era Group Finder bands, unconfirmed for Forever; see README.
     -- Scarlet Monastery combines the Graveyard through Cathedral bands.
+    [1581]={17,26},[717]={24,32},
     [719]={24,32},[491]={29,38},[721]={29,38},[796]={30,46},[722]={37,46},
     [1337]={41,51},[1176]={44,54},[2100]={46,55},[1477]={50,60},
     [1584]={52,60},[1583]={55,60},[2557]={54,60},[2057]={58,60},[2017]={58,60},
@@ -13,7 +14,10 @@ local recommendations={
 }
 function ns.DungeonLevelRange(id,data)
     local range=recommendations[id]
-    if not range then return end
+    if not range then
+        local definition=ns.DungeonMaps and ns.DungeonMaps[id]
+        return definition and definition.levelLow,definition and definition.levelHigh
+    end
     if range.lfgID and GetLFGDungeonInfo then
         local name,_,_,_,_,_,low,high=GetLFGDungeonInfo(range.lfgID)
         if name==data.dungeons[id].name and type(low)=='number' and type(high)=='number' and low>0 and high>=low then return low,high end
@@ -120,11 +124,15 @@ function ns.OrganizeDungeonPlan(data,plan)
     return sections
 end
 
-local function hasEntranceOnMap(dungeon,mapID,continentID)
-    for _,entrance in ipairs(dungeon.entrances or {}) do
+local function hasEntranceOnMap(dungeon,mapID,continentID,id,data)
+    local locations=ns.GetDungeonEntranceLocations(id,data,mapID)
+    for _,entrance in ipairs(locations) do
         if entrance.mapID==mapID or (continentID and ns.GetChecklistContinent(entrance.mapID)==continentID) then
             return true
         end
+    end
+    if #locations==0 and dungeon.parent then
+        return dungeon.parent==mapID or (continentID and ns.GetChecklistContinent(dungeon.parent)==continentID)
     end
     return false
 end
@@ -136,7 +144,7 @@ function ns.ListDungeons(data,player,mapID)
     local continentScope=continentID==mapID and continentID or nil
     local dungeons=data.dungeons or {}
     for id,dungeon in pairs(dungeons) do
-        if world or hasEntranceOnMap(dungeon,mapID,continentScope) then
+        if world or hasEntranceOnMap(dungeon,mapID,continentScope,id,data) then
             local plan=ns.BuildDungeonPlan(data,id,player)
             local minimum,available=math.huge,0
             for _,row in ipairs(plan.rows) do
@@ -144,19 +152,22 @@ function ns.ListDungeons(data,player,mapID)
                 minimum=math.min(minimum,q and q.requiredLevel or math.huge)
                 if row.status=='available' then available=available+1 end
             end
-            if plan.total>0 then
-                local low,high=ns.DungeonLevelRange(id,data)
-                list[#list+1]={id=id,name=dungeon.name,minLevel=minimum<math.huge and minimum or nil,
-                    levelLow=low,levelHigh=high,eligible=player.level>=minimum,available=available,accepted=plan.accepted,completed=plan.completed,total=plan.total}
-            end
+            local low,high=ns.DungeonLevelRange(id,data)
+            local minLevel=minimum<math.huge and minimum or low
+            list[#list+1]={id=id,name=dungeon.name,minLevel=minLevel,
+                levelLow=low,levelHigh=high,eligible=not minLevel or player.level>=minLevel,
+                available=available,accepted=plan.accepted,completed=plan.completed,
+                total=plan.total>0 and plan.total or nil,mapOnly=plan.total==0,
+                entranceMissing=#ns.GetDungeonEntranceLocations(id,data,mapID)==0}
         end
     end
     for id,definition in pairs(ns.DungeonMaps or {}) do
-        if definition.levelLow and not dungeons[id] and
-            (world or definition.parent==mapID or (continentScope and ns.GetChecklistContinent(definition.parent)==continentScope)) then
-            list[#list+1]={id=id,name=definition.name,minLevel=definition.levelLow,
+        if not dungeons[id] and
+            (world or hasEntranceOnMap(definition,mapID,continentScope,id,data)) then
+            list[#list+1]={id=id,name=definition.name or definition.floors[1].name,minLevel=definition.levelLow,
                 levelLow=definition.levelLow,levelHigh=definition.levelHigh,
-                eligible=player.level>=definition.levelLow,mapOnly=true,art=definition.art}
+                eligible=not definition.levelLow or player.level>=definition.levelLow,mapOnly=true,art=definition.art,
+                entranceMissing=#ns.GetDungeonEntranceLocations(id,data,mapID)==0}
         end
     end
     table.sort(list,function(a,b)

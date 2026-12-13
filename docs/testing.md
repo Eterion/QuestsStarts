@@ -1,4 +1,61 @@
-# In-game check: Horde zones and capitals
+# In-game validation
+
+Shared map panel: after `/reload`, open the map and verify Quest Log is selected.
+Check the tab order: Quest Log, Zone Quests, Dungeon Quests, Spoken Lore. Switching
+must replace the quest-log slot inside the map, never add a panel to its right.
+Clicking the active tab must keep it selected. Close using M, Escape, and the map
+close button from each page; reopening must always select Quest Log. Press L from
+a custom page and open a logged quest from either checklist to see native quest
+details. Repeat windowed/maximized transitions, navigation and refreshes with
+Spoken Places enabled, disabled, and installed after startup. Its old side toggle
+must stay hidden; unavailable lore keeps a disabled fourth tab. Test UI scaling,
+1440p/ultrawide sizing, map fading, scrolling/search, and combat close/reopen.
+Use `/qs blocked` to check for new protected-action reports. Offline checks cover
+selection, ownership, anchors, aspect ratios and lifecycle; live rendering and
+client input still require this in-game pass.
+
+Maximized regression: the first shared-panel build (`0.17.0-dev.14`) passed the
+user's windowed check but failed maximized spacing and native quest-log width/art.
+Verify the revised fullscreen tab row starts under the map title, fits the native
+quest-log width, and leaves no blank navigation band above it. Quest rows and
+their checkboxes must line up with the scroll area; the dark base must cover the
+full tall panel while Blizzard's background illustration keeps its native size.
+Minimize again and confirm the original windowed background/spacing is preserved.
+
+Dungeon discovery: with Current map unchecked, every map-supported dungeon must
+remain searchable, including dungeons with zero recorded or character-eligible
+quests. Check each corresponding zone with Dungeon Entrances enabled. A provider
+entrance must render independently of quest eligibility; continent/world maps
+must remain clear. Selecting an empty dungeon must show its name and an empty
+checklist explanation. The installed 1.1.7 provider has no dungeon entrance
+records for The Drowned City, Krol'dok Stronghold, Alcaz Prison, Blackmaw Hold,
+or The Shaper's Terrace. Their maps remain available; coordinates are not guessed.
+Missing provider locations now fall back to the client's
+`C_EncounterJournal.GetDungeonEntrancesForMap` and `C_AreaPoiInfo` APIs. Journal
+IDs match the catalogue's game-instance IDs; exact, unambiguous English or
+journal-localized names provide another identity route. Unknown/ambiguous names,
+invalid coordinates, non-primary POIs and world/continent results are rejected.
+Provider locations remain unchanged. The session cache refreshes on area-POI
+updates, entering the world, or addon loads; it is not saved as a local DB patch.
+See [Blizzard's entrance provider](https://github.com/Gethe/wow-ui-source/blob/forever/Interface/AddOns/Blizzard_SharedMapDataProviders/DungeonEntranceDataProvider.lua)
+and [API records](https://github.com/Gethe/wow-ui-source/blob/forever/Interface/AddOns/Blizzard_APIDocumentationGenerated/EncounterJournalDocumentation.lua).
+
+Cards with coordinates unavailable from both sources show **Entrance not recorded** and
+explain in their tooltip why a map can be listed for a zone without an entrance
+pin. Check The Drowned City in Stranglethorn Vale as a known provider gap: whether
+the live Forever APIs return its location has not been verified outside the game.
+The user reported that the runtime fallback still supplied no pin. A subsequent
+[direct inspection of client build 1.60.1.71346](drowned-city-client-data.md),
+including its encrypted Map records and hotfix cache, found no usable exterior
+position in the inspected entrance-related tables. This remains an unresolved
+location gap; the fallback's offline tests are not evidence of live coverage.
+If the client supplies it, the card's warning must disappear and its pin must
+open the matching dungeon map. Also test the other four provider gaps above.
+Offline fixtures cover native journal/POI resolution, localization, invalid and
+ambiguous identities, deduplication, caching/invalidation, card/pin agreement,
+catalogue-only pin tooltips, filters and preserving provider records.
+
+Install and enable the standalone QuestieDB Forever release before QuestsStarts. Restart the client when installing this new dependency for the first time. Confirm /qs reports the new development build; allow the scheduled index build to finish. Check world pickups, item starts, every quest panel, class/race restrictions and dungeon entrance navigation. Compare suspected data errors against the installed provider before proposing corrections. No local quest overrides remain.
 
 ## Blocked interface actions
 
@@ -10,7 +67,7 @@ to persist the bounded trace for inspection. Check that the map, tabs, and story
 still lay out correctly. The dock no longer moves or hides other native windows,
 so also inspect windowed-panel overlap. See [the investigation](blocked-actions.md).
 
-The offline checks validate rules and runtime calls against client doubles, not the live client. Record the actual build, character race/class/level, any Lua error, and a screenshot when evaluating this prototype.
+Provider integration is checked against QuestieDB 1.1.7 Source and its checksum-verified released Forever package for all nine classes. UI checks use client doubles. Neither establishes live-client performance or placement. Record the actual build, character race/class/level, any Lua error, and a screenshot when evaluating this prototype.
 
 For dungeon-list controls, open a map without a dungeon and click **Browse all
 dungeons**. It should uncheck **Current map** and show the world list. Both controls
@@ -53,7 +110,7 @@ Start with known nearby quest givers in Deathknell or Brill. The data treats **R
 
 ## Known gaps
 
-The prototype does not provide other dungeon checklists, minimap markers, general map-pin coverage outside its mapped world-zone/city export, item/drop pickup pins, complete eligibility gates, or translated fallback strings. Three configured maps have no source coordinates; see coverage.md and coverage-gaps.md. Inherited spawn locations are not proof of a current Forever NPC placement. A quest passing the supported checks can still have a server-side condition missing from upstream.
+Missing upstream source coordinates or requirements remain unknown. A quest passing the supported checks can still have a server-side condition missing from QuestieDB.
 
 If the UI errors, `/qs off` hides pickup pins when the addon loaded successfully; disabling QuestsStarts from the AddOns list and reloading removes it completely. Report the first Lua error rather than subsequent cascades.
 
@@ -91,7 +148,7 @@ On the Barrens map, check the WC, RFK, and RFD entrances independently. Check BF
 
 The browser and dungeon arrow menu should now offer twelve instances, including Ruins of Lordaeron, The Hall of Thanes, Excavation Site: Wetlands, and City of Dalaran. Check their entrance markers in Undercity, Ironforge, Wetlands, and Alterac Mountains respectively. Each should open its own checklist, independently of general quest-start map coverage.
 
-For a Horde character, Hall should retain the two reported neutral quests: An Ancient Grudge, picked up from Ghostly Attendant inside, and Important Heirlooms, picked up from Thom Filch in Ironforge. Their local faction/starter corrections are documented in data-corrections.md and need confirmation during normal play. Ghostly Attendant must not generate an outdoor waypoint. Alliance-only Hall quests should stay excluded.
+Hall quest restrictions and starters now come entirely from the installed QuestieDB. In particular, compare Important Heirlooms with the provider; the old neutral-access override is removed. No unknown inside pickup should produce a guessed outdoor waypoint.
 
 In Lordaeron, check the prerequisite chain for The Wrath of Rath'mael and the Abominable Head source for Unending Torment. In Dalaran, Shrewd Negotiations should be listed with its outdoor Magus Wordeen Voidglare pickup despite having an inside objective. Missing pickups, including source gaps for Crest of Lordaeron and Opportunistic Education, should show the existing unknown-location explanation in their tooltip. No missing location should turn into an entrance waypoint. Complete live quest coverage is not established by these source records.
 

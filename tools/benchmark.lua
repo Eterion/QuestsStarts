@@ -2,9 +2,10 @@
 local root=arg[1] or '.'
 local ns={}
 local function load(name)assert(loadfile(root..'/addon/QuestsStarts/'..name))('QuestsStarts',ns)end
-UnitClass=function()return 'Mage','MAGE',8 end
-load('Events.lua') load('Eligibility.lua') load('Clusters.lua') load('Data/Tirisfal.lua')
-local state={level=60,classMask=128,raceMask=16,showLowLevel=true,holidays={},
+UnitClass=function()return 'Priest','PRIEST',5 end
+load('Events.lua') load('Eligibility.lua') load('Clusters.lua')
+ns.Data=assert(loadfile(root..'/work/provider-tests/Priest.lua'))() -- Run test.ps1 first; timings exclude provider startup.
+local state={level=60,classMask=16,raceMask=16,showLowLevel=true,holidays={},
     completed=function()return false end,active=function()return false end,hasItem=function()return false end}
 local largestMap,largestGroups
 for mapID in pairs(ns.Data.maps) do

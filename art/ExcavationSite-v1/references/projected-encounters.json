@@ -1,0 +1,66 @@
+{
+  "formula": "px=(32-z/(1600/3)-33)*512-360; py=(32+x/(1600/3)-36)*512-490",
+  "source": "Hyjal 3D marker positions, projected onto client minimap grid map33_36 to map39_41; map-scale review only, not live-verified spawns.",
+  "markers": [
+    {
+      "name": "Instance entrance",
+      "modelPosition": [
+        3705.0821235207222,
+        166.31578578357224,
+        -2376.100144887383
+      ],
+      "clientCrop": [
+        1409.0561390918883,
+        1018.8788385798944
+      ]
+    },
+    {
+      "name": "Saltspine",
+      "modelPosition": [
+        3784.749089423364,
+        145.115234375,
+        -2107.9955446999397
+      ],
+      "clientCrop": [
+        1151.675722911943,
+        1095.3591258464294
+      ]
+    },
+    {
+      "name": "Shadetooth",
+      "modelPosition": [
+        3868.3109506659166,
+        138.88574666817476,
+        -1870.6650934716263
+      ],
+      "clientCrop": [
+        923.8384897327596,
+        1175.5785126392802
+      ]
+    },
+    {
+      "name": "Highland Horror",
+      "modelPosition": [
+        3816.088395897941,
+        134.56963676723535,
+        -1639.1429703664362
+      ],
+      "clientCrop": [
+        701.5772515517783,
+        1125.4448600620235
+      ]
+    },
+    {
+      "name": "Relic Guardian",
+      "modelPosition": [
+        4009.7401022022264,
+        167.80338053521518,
+        -1874.704475976747
+      ],
+      "clientCrop": [
+        927.7162969376768,
+        1311.3504981141377
+      ]
+    }
+  ]
+}
